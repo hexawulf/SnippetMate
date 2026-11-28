@@ -233,7 +233,7 @@ IU International University of Applied Sciences
 
 Erling Wulf Weinreich
 B.Sc. Computer Science, IU International University of Applied Sciences
-erling-wulf.weinreich@iu-study.org
+dev@0xwulf.dev
 
 ## License
 
