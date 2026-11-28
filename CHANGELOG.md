@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-11-29
+
+### Added
+- Security audit report and private vulnerability reporting guidance.
+- Report-only Content Security Policy for the reverse proxy.
+
+### Changed
+- Ignore dotenv variants while allowing example files, redact API error logs, authenticate before parsing protected request bodies, pin GitHub Actions to verified commit SHAs, and align the proxy body limit with the API.
+- Cleanup: keep backend validation limits and frontend dialog accents private, and use the project contact address in the README.
+
 ### Fixed
 - `/robots.txt` and `/sitemap.xml` are static files in the frontend build (the sitemap was the SPA HTML fallback). `robots.txt` allows crawling and points at `https://www.snippetmate.com/sitemap.xml`. The homepage sets a canonical URL and a meta description.
 
