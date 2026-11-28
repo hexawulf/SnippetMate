@@ -74,6 +74,16 @@ test('import/export endpoints 401 without token', async () => {
   assert.strictEqual(postRes.status, 401);
 });
 
+test('protected routes authenticate before parsing JSON bodies', async () => {
+  const res = await request(app)
+    .post('/api/snippets')
+    .set('Authorization', 'Bearer none')
+    .set('Content-Type', 'application/json')
+    .send('{ invalid json');
+  assert.strictEqual(res.status, 401);
+  assert.deepStrictEqual(res.body, { error: 'Unauthorized' });
+});
+
 test('import rejects foreign format/version', async () => {
   const res = await request(app)
     .post('/api/snippets/import')

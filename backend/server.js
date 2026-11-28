@@ -12,13 +12,12 @@ const HOST = process.env.HOST || '127.0.0.1';
 // No CORS middleware: the frontend calls /api on its own origin (nginx in
 // production, the Vite proxy in development), so cross-origin access is not needed.
 app.disable('x-powered-by');
-// An export of 1000 snippets is well over the 100 KB default; imports of
-// one's own export used to fail with 413.
-app.use(express.json({ limit: '5mb' }));
+// Parse request bodies only after protected routes authenticate the caller.
+const jsonParser = express.json({ limit: '5mb' });
 
 app.use('/api/health', require('./routes/health.js'));
-app.use('/api/snippets', auth, require('./routes/snippets.js'));
-app.use('/api/fetch-title', auth, require('./routes/fetch-title.js'));
+app.use('/api/snippets', auth, jsonParser, require('./routes/snippets.js'));
+app.use('/api/fetch-title', auth, jsonParser, require('./routes/fetch-title.js'));
 app.use('/api/tags', auth, require('./routes/tags.js'));
 
 // Unknown API paths answer in JSON like everything else.
