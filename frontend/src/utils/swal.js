@@ -1,6 +1,6 @@
 import Swal from 'sweetalert2'
 
-export const ACCENT_COLOR = '#0f766e'
+const ACCENT_COLOR = '#0f766e'
 
 export function fireDialog(optionsOrTitle, text, icon) {
   const dark = document.documentElement.getAttribute('data-bs-theme') === 'dark'
