@@ -34,3 +34,9 @@ export function apiErrorMessage(err, fallback) {
   if (err?.response) return fallback
   return 'Could not reach the server. Check your connection and try again.'
 }
+
+/** Log only safe metadata; Axios errors include request config and headers. */
+export function logApiError(operation, err) {
+  const status = err?.response?.status
+  console.error(`${operation} failed:`, Number.isInteger(status) ? status : 'network error')
+}

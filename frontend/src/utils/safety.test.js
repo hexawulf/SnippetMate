@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert'
-import { isHttpUrl, parseTagInput, apiErrorMessage } from './safety.js'
+import { isHttpUrl, parseTagInput, apiErrorMessage, logApiError } from './safety.js'
 
 test('isHttpUrl accepts only http and https', () => {
   for (const ok of ['https://example.com', 'http://example.com/a?b=c', ' https://example.com ']) {
@@ -23,4 +23,19 @@ test('apiErrorMessage prefers the server message', () => {
   assert.strictEqual(apiErrorMessage({ response: { status: 413, data: '<html>' } }, 'x'), 'That is too large to send.')
   assert.strictEqual(apiErrorMessage({ response: { status: 500, data: {} } }, 'Could not save'), 'Could not save')
   assert.match(apiErrorMessage(new Error('Network Error'), 'x'), /reach the server/)
+})
+
+test('logApiError omits Axios request config and authorization headers', () => {
+  const original = console.error
+  let logged
+  console.error = (...args) => { logged = args }
+  try {
+    logApiError('Snippet load', {
+      response: { status: 500 },
+      config: { headers: { Authorization: 'Bearer test-token' } },
+    })
+  } finally {
+    console.error = original
+  }
+  assert.deepStrictEqual(logged, ['Snippet load failed:', 500])
 })

@@ -8,7 +8,7 @@ import SnippetFormModal from './components/SnippetFormModal.vue'
 import api from './services/api.js'
 import { useAuth } from './composables/useAuth.js'
 import { snippetToMarkdown, downloadFile } from './utils/markdown.js'
-import { apiErrorMessage } from './utils/safety.js'
+import { apiErrorMessage, logApiError } from './utils/safety.js'
 import { resolveInitialTheme, applyTheme } from './utils/theme.js'
 import { fireDialog } from './utils/swal.js'
 import pkg from '../package.json'
@@ -48,7 +48,7 @@ async function loadSnippets() {
       loadError.value = ''
     }
   } catch (err) {
-    console.error('Loading snippets failed:', err)
+    logApiError('Loading snippets', err)
     if (epoch === loadEpoch && request === listRequest) {
       loadError.value = apiErrorMessage(err, 'Could not load your snippets.')
     }
@@ -62,7 +62,7 @@ async function loadTags() {
     const data = await api.getTags()
     if (epoch === loadEpoch) tags.value = data
   } catch (err) {
-    console.error('Loading tags failed:', err)
+    logApiError('Loading tags', err)
   }
 }
 
@@ -118,7 +118,7 @@ async function handleExportJson() {
     const data = await api.exportSnippetsJson()
     downloadFile(JSON.stringify(data, null, 2), 'snippetmate-export.json', 'application/json')
   } catch (err) {
-    console.error('Export JSON failed:', err)
+    logApiError('Export JSON', err)
     fireDialog('Export failed', apiErrorMessage(err, 'Could not export your snippets.'), 'error')
   }
 }
