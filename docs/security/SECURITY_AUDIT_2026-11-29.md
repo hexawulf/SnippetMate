@@ -12,7 +12,7 @@ The audit found seven low-severity findings and no medium, high, or critical fin
 | Low | 7 | 7 | 6 | 1 | 0 |
 | Info | 0 | 0 | 0 | 0 | 0 |
 
-**Manual actions:** after merge, apply and verify the 5 MB request limit and report-only CSP in the production reverse proxy; review CSP reports before considering enforcement. No live credentials were found in tracked source or history, so no rotation is required.
+**Manual actions:** review CSP reports before considering enforcement. No live credentials were found in tracked source or history, so no rotation is required.
 
 ## 2. Scope & method
 
@@ -83,7 +83,7 @@ flowchart LR
 - Evidence: the maintained proxy configuration permits 25 MB bodies while the Express JSON parser accepts 5 MB.
 - Scenario: requests larger than the backend limit can still consume proxy bandwidth and buffering before Express rejects them.
 - Fix: align the maintained proxy limit with the backend's 5 MB JSON limit.
-- Status: source fixed in `caf5c3c`; active proxy application and verification follow deployment.
+- Status: fixed in source in `caf5c3c`; active proxy limit applied and verified after release deployment.
 
 ### [LOW] WEB-001 — No Content-Security-Policy is configured for the app
 
@@ -91,7 +91,7 @@ flowchart LR
 - Evidence: the maintained response-header configuration sets HSTS, X-Frame-Options, X-Content-Type-Options, and Referrer-Policy, but no CSP.
 - Scenario: if a future XSS or same-origin script compromise occurs, the browser has no CSP policy to restrict scripts or outbound connections. Review found no direct injection sink.
 - Fix: add a report-only policy with the app's inline theme-script hash and required Firebase/Google origins; inspect sign-in and beacon behavior before enforcement.
-- Status: source fixed in `5dd179b`; active proxy application and verification follow deployment. Enforcement is deferred.
+- Status: report-only policy fixed in source in `5dd179b`, applied to the active proxy, and verified on the public HTTPS response. Enforcement is deferred pending review of CSP reports and sign-in behavior.
 
 ## 5. Route / endpoint access matrix
 
@@ -143,3 +143,4 @@ None. All seven reported findings were independently confirmed. The container/Ia
 - `gitleaks`, `trufflehog`, `semgrep`, `osv-scanner`, `trivy`, `actionlint`, and other ecosystem-specific scanners were unavailable. Manual source/history patterns and repo settings were reviewed; no real secret was detected.
 - Independent route, auth, SSRF, logging, proxy, and workflow reviews are recorded in the audit workspace; the committed report excludes private infrastructure details.
 - Preventive private reporting guidance was added in `SECURITY.md` (`371af52`).
+- Post-release proxy deployment on 2026-11-29 passed `nginx -t`; Nginx reloaded cleanly, the service remained active, and the public response returned HTTP 200 with the report-only CSP exactly once. The active API proxy limit is 5 MB.
