@@ -114,8 +114,4 @@ module.exports = {
   parseSnippet,
   parseId,
   searchTerms,
-  MAX_TITLE,
-  MAX_CONTENT,
-  MAX_TAG,
-  MAX_TAGS,
 };
