@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Changed
+- Backend: `dotenv` 17 → 18.0.10 (supersedes Dependabot #11). `server.js` now calls `config({ quiet: true })`: dotenv 18 writes its "injected env" line to stderr, which would have added a line to the error log on every start. SnippetMate uses neither of the features 18 removed (`.env.vault`, `-r dotenv/config` preloading).
 - CI runs on Node.js 24 (was 22), the same as production. The Firebase SDK (`@firebase/app` 0.16.7, `@firebase/auth` 1.13.11) requires Node.js 24.12 or newer; the README prerequisites now say so.
 
 ## [3.0.0] - 2026-11-29
