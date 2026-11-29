@@ -34,64 +34,70 @@ function downloadMd() {
   downloadFile(md, filename)
 }
 </script>
+
 <template>
-  <div class="card mb-3 shadow-sm">
-    <div
-      class="card-header d-flex justify-content-between align-items-start gap-2"
-    >
-      <div class="overflow-hidden">
-        <h6 class="card-title mb-0 fw-semibold">{{ snippet.title || 'Untitled snippet' }}</h6>
-        <!-- Only http(s) is linked: a javascript: URL would run when clicked. -->
+  <article class="card sm-note-card">
+    <div class="sm-note-heading">
+      <div class="sm-note-title-wrap">
+        <h2 class="sm-note-title">{{ snippet.title || 'Untitled snippet' }}</h2>
         <a
           v-if="isHttpUrl(snippet.source_url)"
           :href="snippet.source_url"
           target="_blank"
           rel="noopener noreferrer"
-          class="text-muted d-block text-truncate"
-          style="font-size: 11px"
-        >
-          {{ snippet.source_url }}
-        </a>
-        <span
-          v-else-if="snippet.source_url"
-          class="text-muted d-block text-truncate"
-          style="font-size: 11px"
-        >
-          {{ snippet.source_url }}
-        </span>
+          class="sm-note-source"
+        >{{ snippet.source_url }}</a>
+        <span v-else-if="snippet.source_url" class="sm-note-source">{{ snippet.source_url }}</span>
       </div>
-      <div class="d-flex gap-1 flex-shrink-0">
-        <button
-          type="button"
-          class="btn btn-sm btn-outline-primary"
-          @click="downloadMd"
-        >
-          MD
+      <div class="sm-note-actions" aria-label="Snippet actions">
+        <button type="button" class="sm-icon-action" aria-label="Download Markdown" title="Download Markdown" @click="downloadMd">
+          <i class="bi bi-download" aria-hidden="true"></i>
         </button>
-        <button
-          type="button"
-          class="btn btn-sm btn-outline-secondary"
-          @click="emit('edit', snippet)"
-        >
-          Edit
+        <button type="button" class="sm-icon-action" aria-label="Edit snippet" title="Edit snippet" @click="emit('edit', snippet)">
+          <i class="bi bi-pencil" aria-hidden="true"></i>
         </button>
-        <button type="button" class="btn btn-sm btn-outline-danger" @click="confirmDelete">Delete</button>
+        <button type="button" class="sm-icon-action sm-delete-action" aria-label="Delete snippet" title="Delete snippet" @click="confirmDelete">
+          <i class="bi bi-trash3" aria-hidden="true"></i>
+        </button>
       </div>
     </div>
-    <div class="card-body">
-      <pre class="card-text sm-snippet-body small mb-2" tabindex="0">{{ snippet.content }}</pre>
-      <div v-if="snippet.tags?.length" class="d-flex flex-wrap gap-1 mb-2">
+
+    <div class="sm-note-content">
+      <pre class="sm-snippet-body" tabindex="0">{{ snippet.content }}</pre>
+    </div>
+
+    <div class="sm-note-footer">
+      <div v-if="snippet.tags?.length" class="d-flex flex-wrap gap-1">
         <button
           v-for="tag in snippet.tags"
           :key="tag"
           type="button"
           class="badge rounded-pill sm-tag"
+          :aria-label="`Filter by ${tag}`"
           @click="emit('select-tag', tag)"
         >{{ tag }}</button>
       </div>
-      <p class="text-muted mb-0" style="font-size: 11px">
-        {{ formattedDate }}
-      </p>
+      <span v-if="formattedDate" class="sm-note-date">{{ formattedDate }}</span>
     </div>
-  </div>
+  </article>
 </template>
+
+<style scoped>
+.sm-note-card { position: relative; overflow: hidden; border: 1px solid var(--bs-border-color); border-radius: 14px; background: var(--sm-surface); box-shadow: 0 1px 2px rgba(60, 64, 67, .12); transition: box-shadow .16s ease, border-color .16s ease, transform .16s ease; }
+.sm-note-card:hover { border-color: rgba(13, 148, 136, .48); box-shadow: 0 4px 12px rgba(60, 64, 67, .16); transform: translateY(-1px); }
+.sm-note-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 17px 17px 4px; }
+.sm-note-title-wrap { min-width: 0; }
+.sm-note-title { margin: 0; color: var(--bs-body-color); font-size: 15px; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+.sm-note-source { display: block; max-width: 100%; overflow: hidden; margin-top: 3px; color: var(--bs-secondary-color); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.sm-note-actions { display: flex; flex: 0 0 auto; gap: 2px; margin: -5px -7px 0 0; opacity: .45; transition: opacity .16s ease; }
+.sm-note-card:hover .sm-note-actions, .sm-note-card:focus-within .sm-note-actions { opacity: 1; }
+.sm-icon-action { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--bs-secondary-color); }
+.sm-icon-action:hover, .sm-icon-action:focus-visible { background: var(--bs-tertiary-bg); color: var(--sm-accent-text); }
+.sm-delete-action:hover { color: var(--sm-outline-danger); }
+.sm-note-content { padding: 8px 17px 12px; }
+.sm-snippet-body { max-height: 280px; margin: 0; overflow: auto; color: var(--bs-body-color); font-family: inherit; font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sm-note-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 0 17px 14px; }
+.sm-note-date { color: var(--bs-secondary-color); font-size: 10px; }
+@media (prefers-reduced-motion: reduce) { .sm-note-card, .sm-note-actions { transition: none; } }
+@media (hover: none) { .sm-note-actions { opacity: 1; } }
+</style>

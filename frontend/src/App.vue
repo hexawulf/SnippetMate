@@ -155,7 +155,7 @@ watch(searchQuery, () => {
   <div v-else-if="!user" class="sm-signin-screen px-3 py-4">
     <button
       type="button"
-      class="btn btn-outline-secondary btn-sm position-fixed top-0 end-0 m-3"
+      class="btn btn-outline-secondary btn-sm position-fixed top-0 end-0 m-3 sm-mode-toggle"
       :aria-label="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
       :title="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
       @click="toggleTheme"
@@ -164,14 +164,15 @@ watch(searchQuery, () => {
     </button>
 
     <main class="sm-signin-wrap">
-      <div class="card shadow-sm p-4">
+      <div class="card shadow-sm p-4 sm-signin-card">
         <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
           <span class="sm-brand-tile d-inline-flex align-items-center justify-content-center rounded-3 text-white">
             <i class="bi bi-code-square fs-5" aria-hidden="true"></i>
           </span>
           <h1 class="h3 fw-bold mb-0">SnippetMate</h1>
         </div>
-        <p class="text-muted text-center mb-3">Paste it. Tag it. Find it.</p>
+        <h2 class="sm-signin-title">Keep the things you’ll want later.</h2>
+        <p class="text-muted text-center mb-4">Paste it. Tag it. Find it.</p>
 
         <ul class="list-unstyled small mb-4 text-start">
           <li class="mb-2 d-flex align-items-start gap-2">
@@ -221,26 +222,36 @@ watch(searchQuery, () => {
     />
     <SearchBar v-model="searchQuery" />
 
-    <div class="d-flex flex-column flex-md-row">
+    <div class="d-flex flex-column flex-md-row sm-app-layout">
       <TagSidebar
         :tags="tags"
         :active="activeTag"
         :snippet-count="snippets.length"
         @select="selectTag"
       />
-      <main class="flex-grow-1 p-3" style="min-height: 90vh; min-width: 0;">
-        <div v-if="loadError" class="alert alert-danger d-flex align-items-center justify-content-between gap-2 mb-3" role="alert">
-          <span>{{ loadError }}</span>
-          <button type="button" class="btn btn-sm btn-outline-danger flex-shrink-0" @click="retryLoad">Retry</button>
+      <main class="sm-workspace flex-grow-1">
+        <div class="sm-workspace-inner">
+          <div class="sm-workspace-heading">
+            <div>
+              <p class="sm-eyebrow mb-1">YOUR PERSONAL LIBRARY</p>
+              <h1 class="h3 mb-0">{{ activeTag ? activeTag : 'All snippets' }}</h1>
+            </div>
+            <span class="sm-note-count">{{ snippets.length }} {{ snippets.length === 1 ? 'note' : 'notes' }}</span>
+          </div>
+
+          <div v-if="loadError" class="alert alert-danger d-flex align-items-center justify-content-between gap-2 mb-3" role="alert">
+            <span>{{ loadError }}</span>
+            <button type="button" class="btn btn-sm btn-outline-danger flex-shrink-0" @click="retryLoad">Retry</button>
+          </div>
+          <SnippetList
+            v-if="!loadError || snippets.length"
+            :snippets="snippets"
+            :filtered="Boolean(searchQuery.trim() || activeTag)"
+            @edit="modalRef.open($event)"
+            @delete="handleDelete"
+            @select-tag="selectTag"
+          />
         </div>
-        <SnippetList
-          v-if="!loadError || snippets.length"
-          :snippets="snippets"
-          :filtered="Boolean(searchQuery.trim() || activeTag)"
-          @edit="modalRef.open($event)"
-          @delete="handleDelete"
-          @select-tag="selectTag"
-        />
       </main>
     </div>
     <SnippetFormModal ref="modalRef" :save-snippet="handleSave" />
@@ -250,6 +261,7 @@ watch(searchQuery, () => {
 <style>
 #snippetmate-app {
   overflow-x: hidden;
+  min-height: 100vh;
 }
 
 .sm-header-bar {
@@ -299,7 +311,8 @@ watch(searchQuery, () => {
   background-color: var(--sm-tag-bg);
   color: var(--sm-tag-fg);
   font-size: 12px;
-  padding: 4px 10px;
+  font-weight: 500;
+  padding: 6px 11px;
   cursor: pointer;
   border: none;
 }
@@ -318,7 +331,7 @@ watch(searchQuery, () => {
 
 .sm-snippet-body {
   white-space: pre-wrap;
-  overflow-wrap: normal;
+  overflow-wrap: anywhere;
   overflow-x: auto;
   font-family: inherit;
 }
@@ -334,5 +347,26 @@ watch(searchQuery, () => {
 .sm-signin-wrap {
   width: 100%;
   max-width: 440px;
+}
+.sm-signin-card { padding: 34px !important; border-radius: 22px; box-shadow: 0 12px 36px rgba(32, 33, 36, .1) !important; }
+.sm-signin-title { margin: 12px 0 0; color: var(--bs-body-color); font-size: 22px; font-weight: 600; line-height: 1.3; text-align: center; letter-spacing: -.025em; }
+.sm-mode-toggle { z-index: 2; border-radius: 999px; background: var(--sm-surface); }
+
+.sm-app-layout { min-height: calc(100vh - 118px); }
+.sm-workspace { min-width: 0; padding: 30px clamp(18px, 3vw, 44px) 56px; }
+.sm-workspace-inner { max-width: 1440px; margin: 0 auto; }
+.sm-workspace-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 0 0 24px; }
+.sm-eyebrow { color: var(--sm-accent-text); font-size: 10px; font-weight: 700; letter-spacing: .13em; }
+.sm-note-count { color: var(--bs-secondary-color); font-size: 13px; }
+
+@media (max-width: 767.98px) {
+  .sm-app-layout { min-height: calc(100vh - 152px); }
+  .sm-workspace { padding: 22px 16px 40px; }
+  .sm-workspace-heading { margin-bottom: 18px; }
+}
+
+@media (max-width: 575.98px) {
+  .sm-signin-card { padding: 26px 21px !important; }
+  .sm-signin-title { font-size: 20px; }
 }
 </style>

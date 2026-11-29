@@ -82,7 +82,10 @@ defineExpose({ open })
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 id="snippetModalTitle" class="modal-title">{{ editing ? 'Edit Snippet' : 'Add Snippet' }}</h5>
+          <div>
+            <p class="sm-modal-eyebrow mb-1">{{ editing ? 'REFINE YOUR NOTE' : 'CAPTURE A THOUGHT' }}</p>
+            <h5 id="snippetModalTitle" class="modal-title">{{ editing ? 'Edit snippet' : 'New snippet' }}</h5>
+          </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
@@ -149,3 +152,13 @@ defineExpose({ open })
     </div>
   </div>
 </template>
+
+<style scoped>
+.modal-content { overflow: hidden; border-radius: 16px; box-shadow: 0 12px 36px rgba(32, 33, 36, .2); }
+.modal-header, .modal-footer { padding: 18px 22px; }
+.modal-body { display: grid; gap: 5px; padding: 18px 22px; }
+.modal-title { font-size: 18px; font-weight: 600; }
+.sm-modal-eyebrow { color: var(--sm-accent-text); font-size: 9px; font-weight: 700; letter-spacing: .12em; }
+.form-control { border-radius: 8px; }
+textarea.form-control { min-height: 140px; }
+</style>

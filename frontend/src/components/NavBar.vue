@@ -90,13 +90,13 @@ async function handleFileSelect(event) {
 </script>
 
 <template>
-  <nav class="navbar sm-header-bar px-3 py-2 gap-2">
+  <nav class="navbar sm-header-bar sm-topbar px-3 px-lg-4 py-2 gap-2">
     <div class="d-flex align-items-center gap-2">
       <span class="navbar-brand d-flex align-items-center gap-2 fw-bold mb-0 p-0" style="color: var(--sm-header-fg);">
         <span class="sm-brand-tile-sm d-inline-flex align-items-center justify-content-center rounded-2 text-white">
           <i class="bi bi-code-square" style="font-size: 0.9rem;" aria-hidden="true"></i>
         </span>
-        <span>SnippetMate</span>
+        <span class="sm-wordmark">SnippetMate</span>
       </span>
       <button
         ref="infoBtnRef"
@@ -114,14 +114,14 @@ async function handleFileSelect(event) {
     <div class="d-flex align-items-center flex-wrap gap-2 ms-auto">
       <input type="file" accept="application/json" class="d-none" ref="fileInputRef" id="importFileInput" @change="handleFileSelect" />
 
-      <button type="button" class="btn btn-sm sm-nav-cta text-nowrap" @click="emit('add')">
-        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>New<span class="d-none d-sm-inline"> snippet</span>
+      <button type="button" class="btn btn-sm sm-nav-cta rounded-pill px-3 text-nowrap" @click="emit('add')">
+        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i><span class="d-none d-sm-inline">New snippet</span><span class="d-sm-none">New</span>
       </button>
 
       <div ref="menuRef" class="position-relative">
         <button
           type="button"
-          class="btn btn-sm sm-nav-btn text-nowrap"
+          class="btn btn-sm sm-nav-btn rounded-pill text-nowrap"
           aria-label="Data: export or import snippets"
           aria-haspopup="menu"
           :aria-expanded="menuOpen"
@@ -145,7 +145,7 @@ async function handleFileSelect(event) {
 
       <button
         type="button"
-        class="btn btn-sm sm-nav-btn"
+        class="btn btn-sm sm-nav-btn rounded-circle sm-theme-toggle"
         :aria-label="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
         :title="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
         @click="emit('toggle-theme')"
@@ -161,8 +161,8 @@ async function handleFileSelect(event) {
           class="sm-avatar rounded-circle"
           referrerpolicy="no-referrer"
         />
-        <span class="small d-none d-lg-inline" style="color: var(--sm-header-fg);">{{ user.displayName || user.email }}</span>
-        <button type="button" class="btn btn-sm sm-nav-btn text-nowrap" @click="emit('logout')">Sign out</button>
+        <span class="small d-none d-lg-inline sm-user-name">{{ user.displayName || user.email }}</span>
+        <button type="button" class="btn btn-sm sm-nav-btn rounded-pill text-nowrap" @click="emit('logout')">Sign out</button>
       </template>
     </div>
   </nav>
@@ -175,5 +175,18 @@ async function handleFileSelect(event) {
   width: 28px;
   height: 28px;
   object-fit: cover;
+  border: 1px solid var(--bs-border-color);
+}
+.sm-topbar { min-height: 64px; border-bottom: 1px solid var(--bs-border-color); }
+.sm-wordmark { font-size: 19px; letter-spacing: -.035em; }
+.sm-nav-btn { border: 1px solid transparent; }
+.sm-nav-btn:hover, .sm-nav-btn:focus-visible { background: var(--bs-tertiary-bg); color: var(--sm-accent-text); }
+.sm-nav-cta { box-shadow: 0 1px 2px rgba(32, 33, 36, .16); }
+.sm-theme-toggle { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; }
+.sm-user-name { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 575.98px) {
+  .sm-topbar { padding-inline: 12px !important; }
+  .sm-wordmark { font-size: 17px; }
+  .sm-brand-tile-sm { width: 26px; height: 26px; }
 }
 </style>

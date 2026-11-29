@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-11-29
+
+### Changed
+- Refreshed the signed-in workspace with a Keep-inspired note grid, roomy cards, quick search, and a label-focused navigation rail in the 0xWulf teal palette.
+- Reworked the navigation, empty states, snippet actions, and editor modal for clearer hierarchy and touch-friendly controls.
+- Updated both package versions to 3.0.0.
+
 ## [2.3.0] - 2026-11-29
 
 ### Added

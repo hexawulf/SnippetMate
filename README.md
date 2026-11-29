@@ -8,7 +8,13 @@ Each user signs in with their Google account and gets a private, isolated collec
 
 Your "SnippetMate" lives in your browser while you're reading the news, browsing the web, or working on coding sites and documentation sites like MDN or SourceForge.
 
-![SnippetMate desktop view](docs/snippetmate_screenshot.png)
+**Desktop workspace**
+
+![SnippetMate desktop workspace with label navigation and snippet cards](docs/snippetmate_screenshot.png)
+
+**Mobile workspace**
+
+![SnippetMate mobile workspace with quick label filters and stacked notes](docs/snippetmate_mobile_screenshot.png)
 
 ## Tech Stack
 
@@ -29,10 +35,11 @@ These are the two required dynamic aspects (front-end JavaScript talking to the 
 
 ### Additional features
 
+- **Keep-inspired notes workspace** *(new in v3.0.0)* — a spacious card grid, quick search, and label navigation with the 0xWulf teal palette in light and dark themes.
 - **Google sign-in & multi-user isolation** — Firebase Authentication; every snippet and tag query is scoped to the signed-in user.
 - **Markdown export** — export a single snippet or the whole collection as Markdown.
 - **JSON import / export** *(new in v2.1.0)* — a canonical JSON round-trip for backup and restore, with duplicate-skipping and tag reconciliation on import.
-- **Teal light & dark mode** *(new in v2.2.0)* — follows `prefers-color-scheme` by default with a navbar theme toggle persisted in `localStorage`.
+- **Teal light & dark mode** — follows `prefers-color-scheme` by default with a navbar theme toggle persisted in `localStorage`.
 
 ## Import / Export JSON format
 
