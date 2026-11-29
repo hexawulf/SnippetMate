@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+- CI runs on Node.js 24 (was 22), the same as production. The Firebase SDK (`@firebase/app` 0.16.7, `@firebase/auth` 1.13.11) requires Node.js 24.12 or newer; the README prerequisites now say so.
+
 ## [3.0.0] - 2026-11-29
 
 ### Changed

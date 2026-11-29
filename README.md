@@ -99,7 +99,7 @@ SnippetMate/
 
 ## Requirements
 
-- Node.js 20 or newer
+- Node.js 24.12 or newer (the Firebase SDK in the frontend requires it)
 - MySQL 8 or newer
 - Git
 - A **Firebase project** with Google sign-in enabled (the free Spark plan is sufficient)
