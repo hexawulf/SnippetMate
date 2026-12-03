@@ -12,7 +12,10 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "vue-tsc --noEmit"
+    "typecheck": "vue-tsc --noEmit",
+    "test:e2e": "playwright test",
+    "test:e2e:live": "E2E_LIVE=1 playwright test e2e/live.spec.js",
+    "build:e2e": "vite build --mode e2e"
   },
   "dependencies": {
     "@firebase/app": "0.16.7",
@@ -24,7 +27,9 @@
     "vue": "^3.5.46"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "@vitejs/plugin-vue": "^6.0.11",
     "eslint": "^10.16.0",

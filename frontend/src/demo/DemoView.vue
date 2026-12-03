@@ -44,9 +44,11 @@ function selectTag(name) {
 }
 function selectSource(name) {
   activeSource.value = activeSource.value === name ? '' : name
+  if (activeSource.value) activeUrl.value = ''
 }
 function selectUrl(url) {
   activeUrl.value = activeUrl.value === url ? '' : url
+  if (activeUrl.value) activeSource.value = ''
 }
 
 function readOnlyHint() {
@@ -58,9 +60,9 @@ function readOnlyHint() {
 }
 
 const heading = computed(() => {
+  if (activeUrl.value) return 'Clips from one article'
   if (activeSource.value) return activeSource.value
   if (activeTag.value) return activeTag.value
-  if (activeUrl.value) return 'Clips from one article'
   return 'All clips'
 })
 </script>

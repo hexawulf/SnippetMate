@@ -101,6 +101,26 @@ test('GET /api/snippets?sort=published orders by article date, undated last', as
   await request(app).delete(`/api/snippets/${undated}`);
 });
 
+test('GET /api/snippets?source= filters by publication, user-scoped', async () => {
+  const id1 = await makeClip({ publication: 'Harbor Light Post' });
+  const id2 = await makeClip({ publication: 'Cobalt Straits Times' });
+
+  const res = await request(app).get(
+    `/api/snippets?source=${encodeURIComponent('Harbor Light Post')}`
+  );
+  assert.strictEqual(res.status, 200);
+  assert.ok(res.body.some((s) => s.id === id1));
+  assert.ok(!res.body.some((s) => s.id === id2));
+
+  const other = await request(app)
+    .get(`/api/snippets?source=${encodeURIComponent('Harbor Light Post')}`)
+    .set('Authorization', 'Bearer user2');
+  assert.ok(!other.body.some((s) => s.id === id1));
+
+  await request(app).delete(`/api/snippets/${id1}`);
+  await request(app).delete(`/api/snippets/${id2}`);
+});
+
 test('new queries never leak across users', async () => {
   const id1 = await makeClip({});
   const list = await request(app).get('/api/snippets');

@@ -271,7 +271,13 @@ defineExpose({ open, openPrefill })
 </template>
 
 <style scoped>
+.modal-dialog {
+  max-height: calc(100% - 1rem);
+}
 .modal-content {
+  max-height: calc(100vh - 1rem);
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   border-radius: 16px;
   box-shadow: 0 12px 36px rgba(32, 33, 36, 0.2);
@@ -282,6 +288,7 @@ defineExpose({ open, openPrefill })
 }
 .modal-body {
   display: grid;
+  overflow-y: auto;
   gap: 5px;
   padding: 18px 22px;
 }

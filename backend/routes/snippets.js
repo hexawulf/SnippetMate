@@ -63,6 +63,8 @@ router.get('/', async (req, res) => {
   const sort = typeof req.query.sort === 'string' ? req.query.sort : 'created';
   // "More clips from this article": exact canonical/source URL match.
   const url = typeof req.query.url === 'string' ? req.query.url.trim().slice(0, 2083) : '';
+  // Sources facet: exact publication match.
+  const source = typeof req.query.source === 'string' ? req.query.source.trim().slice(0, 200) : '';
 
   const conditions = ['s.user_id = ?'];
   const params = [req.userId];
@@ -98,6 +100,11 @@ router.get('/', async (req, res) => {
     // Still scoped by user_id above: one user cannot enumerate another's clips.
     conditions.push('s.source_url = ?');
     params.push(url);
+  }
+
+  if (source) {
+    conditions.push('s.publication = ?');
+    params.push(source);
   }
 
   const [rows] = await db.query(

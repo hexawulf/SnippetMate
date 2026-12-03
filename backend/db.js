@@ -9,7 +9,9 @@ const dbConfig = {
 };
 
 // Use a pool so that multiple requests can share the same database connection instead of opening a new one each time.
-const pool = mysql.createPool(dbConfig);
+// dateStrings for DATE columns: published_at must serialize as a plain
+// YYYY-MM-DD string (a JS Date would shift a day in timezones ahead of UTC).
+const pool = mysql.createPool({ ...dbConfig, dateStrings: ['DATE'] });
 
 // With .promise, we can use async/await with the database queries.
 module.exports = pool.promise();
