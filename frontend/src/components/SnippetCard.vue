@@ -182,7 +182,7 @@ function waybackUrl() {
         v-if="isHttpUrl(snippet.source_url)"
         type="button"
         class="sm-same-article"
-        :aria-label="`Show more clips from this article`"
+        :aria-label="`same article — more clips from this article`"
         title="More clips from this article"
         @click="emit('select-url', snippet.source_url)"
       >

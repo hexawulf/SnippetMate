@@ -10,6 +10,13 @@ export default [
   js.configs.recommended,
   ...pluginVue.configs['flat/recommended'],
   {
+    // Node-side config and E2E test files.
+    files: ['playwright.config.js', 'vite.config.js', 'e2e/**/*.js'],
+    languageOptions: {
+      globals: { ...globals.node }
+    }
+  },
+  {
     languageOptions: {
       globals: { ...globals.browser }
     },

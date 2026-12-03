@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+
 - Lint and type gates in both packages: ESLint flat config (eslint-plugin-vue on the frontend), Prettier (`format` / `format:check`), and a checkJs type gate (`tsc -p jsconfig.json` on the backend, `vue-tsc --noEmit` on the frontend). New scripts: `lint`, `lint:fix`, `format`, `format:check`, `typecheck`. CI gained a `lint` job running format check, lint and typecheck for both packages.
 - News-reading fields on snippets: `note`, `publication`, `author`, `published_at` (additive, idempotent migration `db/migrations/001-news-fields.sql` + matching `db/schema.sql`; index `idx_user_publication` for the Sources facet). Validation limits in `backend/lib/validate.js` (`note` ≤ 20 000 chars, `publication`/`author` ≤ 200, `published_at` must be a real YYYY-MM-DD). The FULLTEXT index is deliberately unchanged: search is LIKE-based, so adding `note` to it would force a production FULLTEXT rebuild for no behavioural gain.
 - JSON export is now `snippetmate-export` **version 2** (adds the four fields); import accepts version 1 (unchanged) and version 2, with a test for each.
@@ -19,14 +20,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - No-login **/demo**: the real workspace components on 14 fictional clips from 5 invented publications (tags, notes, article dates, two clips from one article), read-only — save/edit/delete/import show a "sign in to save" hint, and an E2E test asserts the page makes zero `/api` requests. It exits to the normal app when a real user is signed in and is linked from the signed-out home ("Try the demo").
 - Positioning for online news reading (v4.0.0): README intro/features/import-format example, `index.html` title, meta description and OG/Twitter tags, About dialog, sign-in screen and empty states now pitch clipping passages from articles (bookmarklet / Share Target, publication·author·date, note, sources) instead of code. "AI prompts", "MDN or SourceForge" and "Keep-inspired" are gone from all new public copy (historical CHANGELOG entries unchanged); the About dialog mentions CodePatchwork once for code. No-login `/demo` linked from the signed-out home.
 - Cite and share out: "Copy as Markdown quote" and "Copy citation" buttons on each card (clipboard only, no server call), plus a Wayback Machine link per source URL (opens `https://web.archive.org/web/*/<url>` only).
+- Sources facet is now enforced server-side: `GET /api/snippets?source=<publication>` filters by exact publication (still user-scoped), with an isolation test.
+- Playwright E2E suite (`frontend/e2e/`, 54 tests across desktop Chromium and a Pixel 7 project): signed-out home and headers, signed-in workspace CRUD, capture form incl. prefill/bookmarklet flow, axe WCAG 2.1 AA checks, 390px geometry (Save button stays in the viewport and hit-testable with the on-screen keyboard up, both themes), UI screenshots, and a read-only live spec (`npm run test:e2e:live`, skipped locally). New scripts: `test:e2e`, `test:e2e:live`, `build:e2e`. The auth seam is compile-time gated to `--mode e2e` and CI asserts the production bundle contains neither `e2eAuth` nor `seed-demo`. CI gained an `e2e` job (MySQL 8.4 service, backend in test mode on :5096, `vite preview` on :5099 proxying `/api`, `playwright install --with-deps chromium`). `vite preview` now proxies `/api` (config: `preview.proxy`).
+- `dateStrings: ['DATE']` on the MySQL pool so `published_at` DATE columns are returned as `YYYY-MM-DD` strings instead of shifting a day in non-UTC timezones.
 
 ### Changed
+
 - Backend: `dotenv` 17 → 18.0.10 (supersedes Dependabot #11). `server.js` now calls `config({ quiet: true })`: dotenv 18 writes its "injected env" line to stderr, which would have added a line to the error log on every start. SnippetMate uses neither of the features 18 removed (`.env.vault`, `-r dotenv/config` preloading).
 - CI runs on Node.js 24 (was 22), the same as production. The Firebase SDK (`@firebase/app` 0.16.7, `@firebase/auth` 1.13.11) requires Node.js 24.12 or newer; the README prerequisites now say so.
+- Backend: npm `overrides` pins transitive `websocket-driver` to 0.8.3 (via `firebase-admin` → `faye-websocket`, whose range `>=0.5.1` allows it). 0.7.5 has six published DoS advisories (GHSA-c4gv-fww2-jp3r et al.); `npm audit --omit=dev --audit-level=high` is now 0. SnippetMate uses Firebase Auth only, not the Realtime Database, so the websocket path is dormant.
 
 ## [3.0.0] - 2026-11-29
 
 ### Changed
+
 - Refreshed the signed-in workspace with a Keep-inspired note grid, roomy cards, quick search, and a label-focused navigation rail in the 0xWulf teal palette.
 - Reworked the navigation, empty states, snippet actions, and editor modal for clearer hierarchy and touch-friendly controls.
 - Updated both package versions to 3.0.0.
@@ -34,24 +41,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [2.3.0] - 2026-11-29
 
 ### Added
+
 - Security audit report and private vulnerability reporting guidance.
 - Report-only Content Security Policy for the reverse proxy.
 
 ### Changed
+
 - Ignore dotenv variants while allowing example files, redact API error logs, authenticate before parsing protected request bodies, pin GitHub Actions to verified commit SHAs, and align the proxy body limit with the API.
 - Cleanup: keep backend validation limits and frontend dialog accents private, and use the project contact address in the README.
 
 ### Fixed
+
 - `/robots.txt` and `/sitemap.xml` are static files in the frontend build (the sitemap was the SPA HTML fallback). `robots.txt` allows crawling and points at `https://www.snippetmate.com/sitemap.xml`. The homepage sets a canonical URL and a meta description.
 
 ## [2.2.1] - 2026-11-24
 
 ### Changed
+
 - About dialog: the contact list is now a **Developer** line, "Erling Wulf Weinreich (0xWulf) · dev@0xwulf.dev", and a **GitHub Repo** link, matching the About dialogs of the other 0xWulf apps.
 
 ## [2.2.0] - 2026-11-24
 
 ### Added
+
 - Teal colourway matching sibling apps (`#0f766e` accent, `#0d9488` brand tile, slate neutrals) in `frontend/src/assets/theme.css`.
 - Light and dark mode following `prefers-color-scheme`, persisted in `localStorage` with a pre-paint inline script in `frontend/index.html` and a NavBar/sign-in theme toggle (`frontend/src/utils/theme.js` + unit tests).
 - Sibling-style signed-out hero screen with logo tile, feature summary, GitHub link, and version footer.
@@ -61,6 +73,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `CHANGELOG.md` with release history from v2.0.0 onward.
 
 ### Changed
+
 - Dropped Bootswatch "United" (eliminating third-party Google Fonts requests and 56 WCAG AA contrast violations) in favour of plain Bootstrap 5.3 CSS + `theme.css`.
 - Replaced duplicate Bootstrap UMD JS bundle (`bootstrap.bundle.min.js`) with direct `bootstrap/js/dist/modal` imports and removed direct `@popperjs/core` dependency (~130 kB smaller JS bundle).
 - Replaced `nodemon` with Node's built-in `node --watch server.js` in `backend/package.json` (0 audit vulnerabilities across all deps).
@@ -69,6 +82,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Updated `frontend/public/favicon.svg` to the teal brand tile (`#0d9488`) and refreshed `docs/snippetmate_screenshot.png`.
 
 ### Fixed
+
 - Replaced real LAN IP addresses and production port in `backend/test/fetch-title.test.js` with generic RFC1918 / localhost addresses.
 - Set `application/json` MIME type when downloading JSON exports (`frontend/src/utils/markdown.js`).
 - Added missing modal ARIA attributes, form labels, `modal.dispose()` cleanup, and `rel="noopener noreferrer"` on the sidebar GitHub link.
@@ -91,13 +105,16 @@ Closes the import/export loop from the README.
 First multi-user release of SnippetMate — capture, tag, and search text & code snippets, now with authenticated accounts.
 
 ### Highlights
+
 - **Google sign-in (Firebase Auth)** — snippets are now scoped to your account.
 - **About modal** — accessible "About" dialog in the navbar with project info and links.
 
 ### Fixes
+
 - **Auth: firebase-admin v14 migration** — backend updated to the modular `firebase-admin/app` + `firebase-admin/auth` imports. The legacy `admin.apps` / `admin.auth()` namespace pattern was removed in v12+, which had been causing every authenticated request to fail with a silent 401. Authenticated routes now verify ID tokens correctly.
 - **Frontend auth header** — axios request interceptor now attaches the `Authorization` bearer token via `AxiosHeaders.set()`.
 - **UI polish** — refined the navbar info button and accessibility labels on the About modal.
 
 ### Stack
+
 Vue 3 · Vite · Bootstrap 5 · Express · MySQL 8 · Firebase Auth
