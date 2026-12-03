@@ -95,7 +95,11 @@ router.get('/', async (req, res) => {
       id: row.id,
       title: row.title,
       content: row.content,
+      note: row.note,
       source_url: row.source_url,
+      publication: row.publication,
+      author: row.author,
+      published_at: row.published_at,
       created_at: row.created_at,
       updated_at: row.updated_at,
     }))
@@ -108,8 +112,17 @@ router.post('/', async (req, res) => {
   // One transaction: a failure while tagging must not leave a snippet behind.
   const id = await inTransaction(async (conn) => {
     const [result] = await conn.query(
-      'INSERT INTO snippets (title, content, source_url, user_id) VALUES (?, ?, ?, ?)',
-      [snippet.title, snippet.content, snippet.source_url, req.userId]
+      'INSERT INTO snippets (title, content, note, source_url, publication, author, published_at, user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [
+        snippet.title,
+        snippet.content,
+        snippet.note,
+        snippet.source_url,
+        snippet.publication,
+        snippet.author,
+        snippet.published_at,
+        req.userId,
+      ]
     );
     await attachTags(conn, result.insertId, snippet.tags);
     return result.insertId;
@@ -134,8 +147,18 @@ router.put('/:id', async (req, res) => {
     if (!owned) return false;
 
     await conn.query(
-      'UPDATE snippets SET title = ?, content = ?, source_url = ? WHERE id = ? AND user_id = ?',
-      [snippet.title, snippet.content, snippet.source_url, owned.id, req.userId]
+      'UPDATE snippets SET title = ?, content = ?, note = ?, source_url = ?, publication = ?, author = ?, published_at = ? WHERE id = ? AND user_id = ?',
+      [
+        snippet.title,
+        snippet.content,
+        snippet.note,
+        snippet.source_url,
+        snippet.publication,
+        snippet.author,
+        snippet.published_at,
+        owned.id,
+        req.userId,
+      ]
     );
 
     // Scope the DELETE through the snippets join so this write self-enforces ownership.
@@ -178,12 +201,16 @@ router.get('/export', async (req, res) => {
 
   const exportData = {
     format: 'snippetmate-export',
-    version: 1,
+    version: 2,
     exported_at: new Date().toISOString(),
     snippets: groupRows(rows, (row) => ({
       title: row.title,
       content: row.content,
+      note: row.note,
       source_url: row.source_url,
+      publication: row.publication,
+      author: row.author,
+      published_at: row.published_at,
       created_at: row.created_at,
     })),
   };
@@ -195,7 +222,9 @@ router.get('/export', async (req, res) => {
 router.post('/import', async (req, res) => {
   const { format, version, snippets } = req.body || {};
 
-  if (format !== 'snippetmate-export' || version !== 1) {
+  // Version 1 files (no news fields) still import; version 2 adds
+  // note/publication/author/published_at. Anything else is rejected.
+  if (format !== 'snippetmate-export' || (version !== 1 && version !== 2)) {
     return res.status(400).json({ error: 'Invalid format or version' });
   }
 
@@ -234,8 +263,17 @@ router.post('/import', async (req, res) => {
         if (existing) return false;
 
         const [result] = await conn.query(
-          'INSERT INTO snippets (title, content, source_url, user_id) VALUES (?, ?, ?, ?)',
-          [snippet.title, snippet.content, snippet.source_url, req.userId]
+          'INSERT INTO snippets (title, content, note, source_url, publication, author, published_at, user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+          [
+            snippet.title,
+            snippet.content,
+            snippet.note,
+            snippet.source_url,
+            snippet.publication,
+            snippet.author,
+            snippet.published_at,
+            req.userId,
+          ]
         );
         await attachTags(conn, result.insertId, snippet.tags);
         return true;

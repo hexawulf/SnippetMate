@@ -5,7 +5,10 @@
 
 const MAX_TITLE = 500; // snippets.title VARCHAR(500)
 const MAX_CONTENT = 60000; // snippets.content TEXT (65,535 bytes; leave room for multi-byte text)
+const MAX_NOTE = 20000; // snippets.note TEXT (the reader's own thought; well under the 65,535-byte row cap)
 const MAX_URL = 2083; // snippets.source_url VARCHAR(2083)
+const MAX_PUBLICATION = 200; // snippets.publication VARCHAR(200)
+const MAX_AUTHOR = 200; // snippets.author VARCHAR(200)
 const MAX_TAG = 100; // tags.name VARCHAR(100)
 const MAX_TAGS = 50;
 
@@ -97,9 +100,40 @@ function parseSnippet(body, { requireTitle = false } = {}) {
   return {
     title,
     content: body.content,
+    note: normalizeText(body.note, MAX_NOTE, 'note'),
     source_url: normalizeSourceUrl(body.source_url),
+    publication: normalizeText(body.publication, MAX_PUBLICATION, 'publication'),
+    author: normalizeText(body.author, MAX_AUTHOR, 'author'),
+    published_at: normalizeDate(body.published_at),
     tags: normalizeTags(body.tags),
   };
+}
+
+/** Trimmed free text up to `max` characters, or null when empty/absent. */
+function normalizeText(input, max, field) {
+  if (input === undefined || input === null) return null;
+  if (typeof input !== 'string') throw new ValidationError(`${field} must be text`);
+  const value = input.trim();
+  if (!value) return null;
+  if (value.length > max) throw new ValidationError(`${field} can be at most ${max} characters`);
+  return value;
+}
+
+/** A real calendar date in YYYY-MM-DD form, or null. Anything else is rejected. */
+function normalizeDate(input) {
+  if (input === undefined || input === null || input === '') return null;
+  if (typeof input !== 'string')
+    throw new ValidationError('published_at must be a date (YYYY-MM-DD)');
+  const value = input.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    throw new ValidationError('published_at must be a date (YYYY-MM-DD)');
+  }
+  const [y, m, d] = value.split('-').map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  if (date.getUTCFullYear() !== y || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) {
+    throw new ValidationError('published_at is not a real calendar date');
+  }
+  return value;
 }
 
 /** A positive integer id from a URL parameter, or null. */
@@ -124,7 +158,12 @@ module.exports = {
   ValidationError,
   normalizeTags,
   normalizeSourceUrl,
+  normalizeText,
+  normalizeDate,
   parseSnippet,
   parseId,
   searchTerms,
+  MAX_NOTE,
+  MAX_PUBLICATION,
+  MAX_AUTHOR,
 };

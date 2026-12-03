@@ -1,28 +1,76 @@
+/**
+ * One citation line: "— Publication · Author · 2026-11-30", with the source
+ * URL appended as a Markdown link when present. Missing parts are omitted.
+ */
+export function citationLine(snippet) {
+  const parts = [snippet.publication, snippet.author, formatDate(snippet.published_at)].filter(
+    Boolean
+  )
+  let line = parts.length ? `— ${parts.join(' · ')}` : ''
+  if (snippet.source_url) {
+    line += line ? ' · ' : '— '
+    line += `[source](${snippet.source_url})`
+  }
+  return line
+}
+
+/** YYYY-MM-DD (or an ISO timestamp) rendered as YYYY-MM-DD; anything else verbatim. */
+export function formatDate(value) {
+  if (!value) return ''
+  const match = String(value).match(/^(\d{4}-\d{2}-\d{2})/)
+  return match ? match[1] : String(value)
+}
+
+/** The passage as a Markdown blockquote (one "> " per line). */
+export function quoteBlock(content) {
+  return String(content ?? '')
+    .split('\n')
+    .map((line) => `> ${line}`)
+    .join('\n')
+}
+
 export function snippetToMarkdown(snippet) {
   let md = ''
 
   const title = snippet.title ? snippet.title : 'Untitled snippet'
   md += `# ${title}\n\n`
 
-  if (snippet.source_url) {
-    md += `> Source: ${snippet.source_url}\n\n`
+  md += `${quoteBlock(snippet.content)}\n\n`
+
+  const citation = citationLine(snippet)
+  if (citation) {
+    md += `${citation}\n\n`
+  }
+
+  if (snippet.note) {
+    md += `**Note:** ${snippet.note}\n\n`
   }
 
   if (snippet.tags && snippet.tags.length > 0) {
     md += `Tags: ${snippet.tags.map((t) => '#' + t).join(' ')}\n\n`
   }
 
-  const content = snippet.content ?? ''
-  // Choose a fence longer than the longest backtick run in the content.
-  const longestRun = (content.match(/`+/g) || []).reduce((max, run) => Math.max(max, run.length), 0)
-  const fence = '`'.repeat(Math.max(3, longestRun + 1))
-  md += `${fence}\n`
-  md += `${content}\n`
-  md += `${fence}\n\n`
-
   md += '_Exported from SnippetMate_\n'
 
   return md
+}
+
+/** "Copy as Markdown quote": passage + citation + note, ready for the clipboard. */
+export function snippetToMarkdownQuote(snippet) {
+  const parts = [quoteBlock(snippet.content)]
+  const citation = citationLine(snippet)
+  if (citation) parts.push(citation)
+  if (snippet.note) parts.push(`**Note:** ${snippet.note}`)
+  return parts.join('\n\n')
+}
+
+/** "Copy citation": plain-text citation line without the em dash prefix. */
+export function snippetToCitation(snippet) {
+  const parts = [snippet.publication, snippet.author, formatDate(snippet.published_at)].filter(
+    Boolean
+  )
+  if (snippet.source_url) parts.push(snippet.source_url)
+  return parts.join(' · ')
 }
 
 export function generateFilename(snippet) {

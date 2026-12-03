@@ -90,7 +90,7 @@ test('import rejects foreign format/version', async () => {
 
   const res2 = await request(app)
     .post('/api/snippets/import')
-    .send({ format: 'snippetmate-export', version: 2, snippets: [] });
+    .send({ format: 'snippetmate-export', version: 3, snippets: [] });
   assert.strictEqual(res2.status, 400);
 });
 
@@ -134,7 +134,7 @@ test('export returns canonical JSON', async () => {
   const res = await request(app).get('/api/snippets/export');
   assert.strictEqual(res.status, 200);
   assert.strictEqual(res.body.format, 'snippetmate-export');
-  assert.strictEqual(res.body.version, 1);
+  assert.strictEqual(res.body.version, 2);
   assert.ok(Array.isArray(res.body.snippets));
 
   const s1 = res.body.snippets.find((s) => s.content === 'content 1');

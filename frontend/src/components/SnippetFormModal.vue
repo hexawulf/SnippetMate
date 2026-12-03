@@ -13,7 +13,17 @@ const props = defineProps({
 
 const modalEl = ref(null)
 let modal = null
-const form = ref({ title: '', content: '', source_url: '', tags: '' })
+const emptyForm = () => ({
+  title: '',
+  content: '',
+  note: '',
+  source_url: '',
+  publication: '',
+  author: '',
+  published_at: '',
+  tags: ''
+})
+const form = ref(emptyForm())
 const editing = ref(false)
 const editId = ref(null)
 const fetching = ref(false)
@@ -34,13 +44,17 @@ function open(snippet) {
     form.value = {
       title: snippet.title || '',
       content: snippet.content,
+      note: snippet.note || '',
       source_url: snippet.source_url || '',
+      publication: snippet.publication || '',
+      author: snippet.author || '',
+      published_at: snippet.published_at ? String(snippet.published_at).slice(0, 10) : '',
       tags: (snippet.tags || []).join(', ')
     }
   } else {
     editing.value = false
     editId.value = null
-    form.value = { title: '', content: '', source_url: '', tags: '' }
+    form.value = emptyForm()
   }
   errorMessage.value = ''
   modal.show()
@@ -125,13 +139,24 @@ defineExpose({ open })
             />
           </div>
           <div class="mb-2">
-            <label for="snippetContent" class="form-label small mb-1">Snippet</label>
+            <label for="snippetContent" class="form-label small mb-1">Passage</label>
             <textarea
               id="snippetContent"
               v-model="form.content"
-              class="form-control form-control-sm font-monospace"
+              class="form-control form-control-sm"
               rows="5"
-              placeholder="Paste your snippet here..."
+              placeholder="The passage you want to keep..."
+              style="resize: vertical"
+            ></textarea>
+          </div>
+          <div class="mb-2">
+            <label for="snippetNote" class="form-label small mb-1">Your note</label>
+            <textarea
+              id="snippetNote"
+              v-model="form.note"
+              class="form-control form-control-sm"
+              rows="2"
+              placeholder="Why you kept it, what to do with it (optional)"
               style="resize: vertical"
             ></textarea>
           </div>
@@ -154,6 +179,37 @@ defineExpose({ open })
                 {{ fetching ? 'Fetching…' : 'Fetch title' }}
               </button>
             </div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-sm-6">
+              <label for="snippetPublication" class="form-label small mb-1">Publication</label>
+              <input
+                id="snippetPublication"
+                v-model="form.publication"
+                class="form-control form-control-sm"
+                placeholder="e.g. The Meridian Gazette"
+                maxlength="200"
+              />
+            </div>
+            <div class="col-sm-6">
+              <label for="snippetAuthor" class="form-label small mb-1">Author</label>
+              <input
+                id="snippetAuthor"
+                v-model="form.author"
+                class="form-control form-control-sm"
+                placeholder="Author (optional)"
+                maxlength="200"
+              />
+            </div>
+          </div>
+          <div class="mb-2">
+            <label for="snippetPublishedAt" class="form-label small mb-1">Article date</label>
+            <input
+              id="snippetPublishedAt"
+              v-model="form.published_at"
+              type="date"
+              class="form-control form-control-sm"
+            />
           </div>
           <div>
             <label for="snippetTags" class="form-label small mb-1">Tags</label>

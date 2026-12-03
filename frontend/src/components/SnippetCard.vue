@@ -1,6 +1,12 @@
 <script setup>
 import { computed } from 'vue'
-import { snippetToMarkdown, generateFilename, downloadFile } from '../utils/markdown.js'
+import {
+  snippetToMarkdown,
+  generateFilename,
+  downloadFile,
+  citationLine,
+  formatDate
+} from '../utils/markdown.js'
 import { isHttpUrl } from '../utils/safety.js'
 import { fireDialog } from '../utils/swal.js'
 
@@ -16,6 +22,10 @@ const formattedDate = computed(() => {
     ? props.snippet.created_at
     : d.toISOString().slice(0, 16).replace('T', ' ')
 })
+
+// "— Publication · Author · 2026-11-30" (only the parts that exist).
+const citation = computed(() => citationLine(props.snippet))
+const publishedDate = computed(() => formatDate(props.snippet.published_at))
 
 async function confirmDelete() {
   const result = await fireDialog({
@@ -42,6 +52,7 @@ function downloadMd() {
     <div class="sm-note-heading">
       <div class="sm-note-title-wrap">
         <h2 class="sm-note-title">{{ snippet.title || 'Untitled snippet' }}</h2>
+        <p v-if="citation" class="sm-note-citation">{{ citation }}</p>
         <a
           v-if="isHttpUrl(snippet.source_url)"
           :href="snippet.source_url"
@@ -84,7 +95,12 @@ function downloadMd() {
     </div>
 
     <div class="sm-note-content">
-      <pre class="sm-snippet-body" tabindex="0">{{ snippet.content }}</pre>
+      <blockquote class="sm-quote" tabindex="0">{{ snippet.content }}</blockquote>
+    </div>
+
+    <div v-if="snippet.note" class="sm-note-note">
+      <span class="sm-note-note-label">Note</span>
+      <p class="sm-note-note-text">{{ snippet.note }}</p>
     </div>
 
     <div class="sm-note-footer">
@@ -100,7 +116,9 @@ function downloadMd() {
           {{ tag }}
         </button>
       </div>
-      <span v-if="formattedDate" class="sm-note-date">{{ formattedDate }}</span>
+      <span v-if="formattedDate" class="sm-note-date">
+        {{ publishedDate ? `Published ${publishedDate} · ` : '' }}Saved {{ formattedDate }}
+      </span>
     </div>
   </article>
 </template>
@@ -186,14 +204,45 @@ function downloadMd() {
 .sm-note-content {
   padding: 8px 17px 12px;
 }
-.sm-snippet-body {
+.sm-quote {
   max-height: 280px;
   margin: 0;
+  padding: 2px 0 2px 12px;
   overflow: auto;
+  border-left: 3px solid rgba(13, 148, 136, 0.45);
   color: var(--bs-body-color);
-  font-family: inherit;
   font-size: 13px;
   line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sm-note-citation {
+  margin: 3px 0 0;
+  color: var(--sm-accent-text);
+  font-size: 11px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sm-note-note {
+  margin: 0 17px 12px;
+  padding: 8px 12px;
+  border: 1px dashed var(--bs-border-color);
+  border-radius: 8px;
+  background: var(--bs-tertiary-bg);
+}
+.sm-note-note-label {
+  display: block;
+  color: var(--sm-accent-text);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.sm-note-note-text {
+  margin: 2px 0 0;
+  color: var(--bs-body-color);
+  font-size: 12px;
+  line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
