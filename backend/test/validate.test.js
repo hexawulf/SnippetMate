@@ -59,12 +59,25 @@ test('snippet: content is required, title is optional', () => {
   assert.deepStrictEqual(parseSnippet({ content: 'x' }), {
     title: null,
     content: 'x',
+    note: null,
     source_url: null,
+    publication: null,
+    author: null,
+    published_at: null,
     tags: [],
   });
   assert.deepStrictEqual(
     parseSnippet({ title: ' T ', content: 'x', source_url: '', tags: ['a', 'A'] }),
-    { title: 'T', content: 'x', source_url: null, tags: ['a'] }
+    {
+      title: 'T',
+      content: 'x',
+      note: null,
+      source_url: null,
+      publication: null,
+      author: null,
+      published_at: null,
+      tags: ['a'],
+    }
   );
   for (const bad of [
     undefined,

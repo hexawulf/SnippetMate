@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 - Lint and type gates in both packages: ESLint flat config (eslint-plugin-vue on the frontend), Prettier (`format` / `format:check`), and a checkJs type gate (`tsc -p jsconfig.json` on the backend, `vue-tsc --noEmit` on the frontend). New scripts: `lint`, `lint:fix`, `format`, `format:check`, `typecheck`. CI gained a `lint` job running format check, lint and typecheck for both packages.
+- News-reading fields on snippets: `note`, `publication`, `author`, `published_at` (additive, idempotent migration `db/migrations/001-news-fields.sql` + matching `db/schema.sql`; index `idx_user_publication` for the Sources facet). Validation limits in `backend/lib/validate.js` (`note` ≤ 20 000 chars, `publication`/`author` ≤ 200, `published_at` must be a real YYYY-MM-DD). The FULLTEXT index is deliberately unchanged: search is LIKE-based, so adding `note` to it would force a production FULLTEXT rebuild for no behavioural gain.
+- JSON export is now `snippetmate-export` **version 2** (adds the four fields); import accepts version 1 (unchanged) and version 2, with a test for each.
+- Markdown export renders the passage as a blockquote followed by a citation line ("— Publication · Author · date · [source](url)") and the note; the card shows the passage as a quote, the citation line, and the note in a separate box. The capture form gains Passage / Your note / Publication / Author / Article date fields.
+- `db/seed.sql` is now a fully fictional demo dataset (invented publications, authors, quotes, `.example` URLs).
 
 ### Changed
 - Backend: `dotenv` 17 → 18.0.10 (supersedes Dependabot #11). `server.js` now calls `config({ quiet: true })`: dotenv 18 writes its "injected env" line to stderr, which would have added a line to the error log on every start. SnippetMate uses neither of the features 18 removed (`.env.vault`, `-r dotenv/config` preloading).
