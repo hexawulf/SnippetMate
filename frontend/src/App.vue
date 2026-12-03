@@ -74,7 +74,8 @@ async function loadSnippets() {
       searchQuery.value,
       activeTag.value,
       sortOrder.value,
-      activeUrl.value
+      activeUrl.value,
+      activeSource.value
     )
     if (epoch === loadEpoch && request === listRequest) {
       snippets.value = data
