@@ -24,6 +24,9 @@ app.disable('x-powered-by');
 const jsonParser = express.json({ limit: '5mb' });
 
 app.use('/api/health', require('./routes/health.js'));
+// CSP violation reports: no auth, own 8 kB parser and per-IP rate limit,
+// mounted before the global body parser.
+app.use('/api/csp-report', require('./routes/csp-report.js').router);
 app.use('/api/snippets', auth, jsonParser, require('./routes/snippets.js'));
 app.use('/api/fetch-title', auth, fetchLimiter, jsonParser, require('./routes/fetch-title.js'));
 app.use(
