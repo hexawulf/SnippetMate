@@ -15,8 +15,11 @@ api.interceptors.request.use(async (config) => {
 })
 
 export default {
-  getSnippets(q, tag) {
-    return api.get('/snippets', { params: { q, tag } }).then(res => res.data)
+  getSnippets(q, tag, sort = 'created', url = '', source = '') {
+    return api.get('/snippets', { params: { q, tag, sort, url, source } }).then((res) => res.data)
+  },
+  getSources() {
+    return api.get('/snippets/sources').then((res) => res.data)
   },
   createSnippet(snippet) {
     return api.post('/snippets', snippet)
@@ -28,15 +31,18 @@ export default {
     return api.delete(`/snippets/${id}`)
   },
   fetchTitle(url) {
-    return api.post('/fetch-title', { url }).then(res => res.data.title)
+    return api.post('/fetch-title', { url }).then((res) => res.data.title)
+  },
+  fetchMetadata(url) {
+    return api.post('/fetch-metadata', { url }).then((res) => res.data)
   },
   exportSnippetsJson() {
-    return api.get('/snippets/export').then(res => res.data)
+    return api.get('/snippets/export').then((res) => res.data)
   },
   importSnippets(body) {
-    return api.post('/snippets/import', body).then(res => res.data)
+    return api.post('/snippets/import', body).then((res) => res.data)
   },
   getTags() {
-    return api.get('/tags').then(res => res.data)
+    return api.get('/tags').then((res) => res.data)
   }
 }

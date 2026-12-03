@@ -2,6 +2,14 @@ require('dotenv').config({ quiet: true });
 const express = require('express');
 const auth = require('./middleware/auth.js');
 const { ValidationError } = require('./lib/validate.js');
+const { createRateLimit } = require('./lib/rate-limit.js');
+
+// Per-user throttles on the expensive endpoints (outbound fetches).
+const fetchLimiter = createRateLimit({
+  windowMs: 60_000,
+  limit: 30,
+  message: 'Too many fetches, please slow down.',
+});
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -12,12 +20,26 @@ const HOST = process.env.HOST || '127.0.0.1';
 // No CORS middleware: the frontend calls /api on its own origin (nginx in
 // production, the Vite proxy in development), so cross-origin access is not needed.
 app.disable('x-powered-by');
+// nginx on the same host proxies /api and appends the real client (Cloudflare
+// real_ip) as the last X-Forwarded-For hop. Trust only the loopback proxy, so
+// req.ip is that hop and client-supplied hops further left are ignored.
+app.set('trust proxy', 'loopback');
 // Parse request bodies only after protected routes authenticate the caller.
 const jsonParser = express.json({ limit: '5mb' });
 
 app.use('/api/health', require('./routes/health.js'));
+// CSP violation reports: no auth, own 8 kB parser and per-IP rate limit,
+// mounted before the global body parser.
+app.use('/api/csp-report', require('./routes/csp-report.js').router);
 app.use('/api/snippets', auth, jsonParser, require('./routes/snippets.js'));
-app.use('/api/fetch-title', auth, jsonParser, require('./routes/fetch-title.js'));
+app.use('/api/fetch-title', auth, fetchLimiter, jsonParser, require('./routes/fetch-title.js'));
+app.use(
+  '/api/fetch-metadata',
+  auth,
+  fetchLimiter,
+  jsonParser,
+  require('./routes/fetch-metadata.js')
+);
 app.use('/api/tags', auth, require('./routes/tags.js'));
 
 // Unknown API paths answer in JSON like everything else.

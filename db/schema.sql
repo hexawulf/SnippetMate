@@ -20,11 +20,16 @@ CREATE TABLE IF NOT EXISTS snippets (
   user_id INT NOT NULL,
   title VARCHAR(500) DEFAULT NULL,
   content TEXT NOT NULL,
+  note TEXT DEFAULT NULL,
   source_url VARCHAR(2083) DEFAULT NULL,
+  publication VARCHAR(200) DEFAULT NULL,
+  author VARCHAR(200) DEFAULT NULL,
+  published_at DATE DEFAULT NULL,
   created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_user_id (user_id),
+  KEY idx_user_publication (user_id, publication),
   FULLTEXT KEY ft_title_content (title, content),
   CONSTRAINT fk_snippets_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
