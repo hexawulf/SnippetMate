@@ -167,7 +167,7 @@ jobs:
         run: |
           nohup npx vite preview --port 5099 --strictPort > /tmp/preview.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:5099/ && break; sleep 1; done
-          curl -sf -o /dev/null http://127.0.0.1:5099/
+          curl -sf -o /dev/null http://127.0.0.1:5099/ || { cat /tmp/preview.log; exit 1; }
       - run: npx playwright install --with-deps chromium
         working-directory: frontend
       - run: npx playwright test --reporter=list
