@@ -99,7 +99,7 @@ function createCspReportRouter({ windowMs = 60_000, limit = 30 } = {}) {
     windowMs,
     limit,
     message: 'Too many reports, please slow down.',
-    keyFn: (req) => req.ip, // no auth on this route: throttle per IP
+    keyFn: (req) => req.ip, // no auth: per client IP (server.js trusts the loopback proxy)
   });
   const parser = express.json({
     limit: '8kb',
