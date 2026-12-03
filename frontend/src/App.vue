@@ -1,10 +1,11 @@
 <script setup>
-import { ref, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import NavBar from './components/NavBar.vue'
 import SearchBar from './components/SearchBar.vue'
 import TagSidebar from './components/TagSidebar.vue'
 import SnippetList from './components/SnippetList.vue'
 import SnippetFormModal from './components/SnippetFormModal.vue'
+import DemoView from './demo/DemoView.vue'
 import api from './services/api.js'
 import { useAuth } from './composables/useAuth.js'
 import { snippetToMarkdown, downloadFile } from './utils/markdown.js'
@@ -23,6 +24,19 @@ const { user, authLoading, signIn, logout } = useAuth()
 
 const version = pkg.version
 const theme = ref(resolveInitialTheme())
+// Path-based /demo route (no router): read-only demo when signed out,
+// exits to the normal app as soon as a real user is signed in.
+const route = ref(window.location.pathname)
+const isDemoRoute = computed(() => route.value.startsWith('/demo'))
+
+function goDemo() {
+  window.history.replaceState(null, '', '/demo')
+  route.value = '/demo'
+}
+function goHome() {
+  window.history.replaceState(null, '', '/')
+  route.value = '/'
+}
 const searchQuery = ref('')
 const modalRef = ref(
   /** @type {{ open: (snippet?: any) => void, openPrefill: (p: { url: string, title: string, quote: string }) => void } | null} */ (
@@ -212,6 +226,7 @@ watch(
   user,
   (u) => {
     if (u) {
+      if (isDemoRoute.value) goHome()
       loadSnippets()
       loadTags()
       loadSources()
@@ -242,6 +257,13 @@ watch(searchQuery, () => {
       <span class="visually-hidden">Loading…</span>
     </div>
   </div>
+
+  <DemoView
+    v-else-if="isDemoRoute && !user"
+    :theme="theme"
+    @toggle-theme="toggleTheme"
+    @go-home="goHome"
+  />
 
   <div v-else-if="!user" class="sm-signin-screen px-3 py-4">
     <button
@@ -287,6 +309,9 @@ watch(searchQuery, () => {
 
         <button type="button" class="btn btn-primary w-100 mb-2" @click="signIn">
           <i class="bi bi-google me-2" aria-hidden="true"></i>Sign in with Google
+        </button>
+        <button type="button" class="btn btn-outline-primary btn-sm w-100 mb-2" @click="goDemo">
+          <i class="bi bi-play me-2" aria-hidden="true"></i>Try the demo (no sign-in)
         </button>
         <a
           href="https://github.com/hexawulf/SnippetMate"
