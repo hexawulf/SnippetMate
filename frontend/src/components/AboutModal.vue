@@ -2,6 +2,7 @@
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import Modal from 'bootstrap/js/dist/modal'
 import pkg from '../../package.json'
+import { BOOKMARKLET } from '../utils/prefill.js'
 
 const emit = defineEmits(['closed'])
 
@@ -64,6 +65,19 @@ defineExpose({ open })
             or full-text search.
           </p>
 
+          <h6>Capture from any page</h6>
+          <p class="small">
+            <a
+              :href="BOOKMARKLET"
+              class="sm-bookmarklet-link"
+              title="Drag this to your bookmarks bar"
+              >Save to SnippetMate</a
+            >
+            — drag the link to your bookmarks bar and click it while reading: the selected passage,
+            the title and the link are prefilled (you still press Save). On Android, "Share →
+            SnippetMate" works too (Web Share Target). On iOS, use the bookmarklet in Safari.
+          </p>
+
           <h6>Key Features</h6>
           <ul>
             <li>Capture text &amp; code snippets</li>
@@ -100,3 +114,10 @@ defineExpose({ open })
     </div>
   </div>
 </template>
+
+<style scoped>
+.sm-bookmarklet-link {
+  font-weight: 600;
+  color: var(--sm-accent-text);
+}
+</style>

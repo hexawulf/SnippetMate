@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 import NavBar from './components/NavBar.vue'
 import SearchBar from './components/SearchBar.vue'
 import TagSidebar from './components/TagSidebar.vue'
@@ -11,6 +11,12 @@ import { snippetToMarkdown, downloadFile } from './utils/markdown.js'
 import { apiErrorMessage, logApiError } from './utils/safety.js'
 import { resolveInitialTheme, applyTheme } from './utils/theme.js'
 import { fireDialog } from './utils/swal.js'
+import {
+  parsePrefill,
+  storePrefill,
+  takeStoredPrefill,
+  peekStoredPrefill
+} from './utils/prefill.js'
 import pkg from '../package.json'
 
 const { user, authLoading, signIn, logout } = useAuth()
@@ -18,7 +24,11 @@ const { user, authLoading, signIn, logout } = useAuth()
 const version = pkg.version
 const theme = ref(resolveInitialTheme())
 const searchQuery = ref('')
-const modalRef = ref(/** @type {{ open: (snippet?: any) => void } | null} */ (null))
+const modalRef = ref(
+  /** @type {{ open: (snippet?: any) => void, openPrefill: (p: { url: string, title: string, quote: string }) => void } | null} */ (
+    null
+  )
+)
 const snippets = ref([])
 const tags = ref([])
 const activeTag = ref('')
@@ -128,12 +138,42 @@ async function handleImported() {
   await loadTags()
 }
 
+// Bookmarklet / share-target prefill. The URL is cleaned so a reload does not
+// re-apply it; when signed out the prefill waits in sessionStorage across the
+// Google sign-in. Prefill NEVER saves by itself — the modal opens and the user
+// must press Save.
+function applyPrefillFromUrl() {
+  const prefill = parsePrefill(window.location.search)
+  if (!prefill) return
+  window.history.replaceState(null, '', window.location.pathname)
+  if (user.value) {
+    modalRef.value?.openPrefill(prefill)
+  } else {
+    storePrefill(prefill)
+  }
+}
+
+onMounted(() => {
+  applyPrefillFromUrl()
+  // e2e/production sign-in state may already be resolved before mount
+  if (user.value) {
+    const stored = takeStoredPrefill()
+    if (stored) modalRef.value?.openPrefill(stored)
+  }
+})
+
 watch(
   user,
   (u) => {
     if (u) {
       loadSnippets()
       loadTags()
+      // after a real sign-in the modal exists: consume the stored prefill
+      const stored = peekStoredPrefill()
+      if (stored && modalRef.value) {
+        takeStoredPrefill()
+        modalRef.value.openPrefill(stored)
+      }
     } else {
       clearAll()
     }

@@ -1,9 +1,11 @@
 <script setup>
 import SnippetCard from './SnippetCard.vue'
+import { BOOKMARKLET } from '../utils/prefill.js'
 
 defineProps({
   snippets: { type: Array, required: true },
-  filtered: { type: Boolean, default: false }
+  filtered: { type: Boolean, default: false },
+  showBookmarklet: { type: Boolean, default: true }
 })
 const emit = defineEmits(['edit', 'delete', 'select-tag'])
 </script>
@@ -29,8 +31,18 @@ const emit = defineEmits(['edit', 'delete', 'select-tag'])
       {{
         filtered
           ? 'Try another search or choose a different label.'
-          : 'Save a thought, a useful piece of code, or something you want to find later.'
+          : 'Keep a passage from an article, add your note, and find it again later.'
       }}
+    </p>
+    <p v-if="!filtered && showBookmarklet" class="sm-bookmarklet-hint">
+      Capture from any page:
+      <a :href="BOOKMARKLET" class="sm-bookmarklet" title="Drag this to your bookmarks bar"
+        >Bookmarklet: Save to SnippetMate</a
+      >
+      <span class="d-block mt-1"
+        >Drag the link to your bookmarks bar, then click it on any article. On Android you can also
+        use Share → SnippetMate.</span
+      >
     </p>
   </section>
 </template>
@@ -68,6 +80,17 @@ const emit = defineEmits(['edit', 'delete', 'select-tag'])
   color: var(--bs-body-color);
   font-size: 19px;
   font-weight: 500;
+}
+.sm-bookmarklet-hint {
+  margin-top: 14px !important;
+  padding: 10px 14px;
+  border: 1px dashed var(--bs-border-color);
+  border-radius: 10px;
+  background: var(--bs-tertiary-bg);
+}
+.sm-bookmarklet {
+  font-weight: 600;
+  color: var(--sm-accent-text);
 }
 .sm-empty-state p {
   max-width: 360px;

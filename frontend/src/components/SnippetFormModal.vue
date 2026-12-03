@@ -109,7 +109,23 @@ async function save() {
   }
 }
 
-defineExpose({ open })
+// Bookmarklet / share-target entry point: prefill only, never auto-save.
+// The metadata fetch runs for the URL; the user still presses Save.
+function openPrefill(p) {
+  editing.value = false
+  editId.value = null
+  form.value = {
+    ...emptyForm(),
+    title: p.title || '',
+    content: p.quote || '',
+    source_url: p.url || ''
+  }
+  errorMessage.value = ''
+  modal.show()
+  if (p.url) fetchMetadataForUrl()
+}
+
+defineExpose({ open, openPrefill })
 </script>
 
 <template>
