@@ -264,17 +264,20 @@ watch(searchQuery, () => {
           </span>
           <h1 class="h3 fw-bold mb-0">SnippetMate</h1>
         </div>
-        <h2 class="sm-signin-title">Keep the things you’ll want later.</h2>
-        <p class="text-muted text-center mb-4">Paste it. Tag it. Find it.</p>
+        <h2 class="sm-signin-title">Keep the passages you’ll want to find again.</h2>
+        <p class="text-muted text-center mb-4">Clip it while you read. Find it weeks later.</p>
 
         <ul class="list-unstyled small mb-4 text-start">
           <li class="mb-2 d-flex align-items-start gap-2">
             <i class="bi bi-tags text-primary mt-1" aria-hidden="true"></i>
-            <span>Organize snippets with tags and search across titles and content.</span>
+            <span
+              >Clip a passage from any article with the bookmarklet or Share → SnippetMate, then
+              find it again by source, topic or words.</span
+            >
           </li>
           <li class="mb-2 d-flex align-items-start gap-2">
             <i class="bi bi-arrow-left-right text-primary mt-1" aria-hidden="true"></i>
-            <span>Export to Markdown or round-trip backup and restore as JSON.</span>
+            <span>Remember publication, author and date; export as Markdown or JSON.</span>
           </li>
           <li class="d-flex align-items-start gap-2">
             <i class="bi bi-shield-lock text-primary mt-1" aria-hidden="true"></i>
