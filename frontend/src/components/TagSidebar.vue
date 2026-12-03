@@ -61,9 +61,9 @@ function clearAllFilters() {
       <button
         type="button"
         class="sm-sidebar-link"
-        :class="{ 'is-active': !active }"
-        :aria-pressed="!active"
-        @click="$emit('select', '')"
+        :class="{ 'is-active': !active && !activeSource }"
+        :aria-pressed="!active && !activeSource"
+        @click="clearAllFilters"
       >
         <i class="bi bi-lightbulb" aria-hidden="true"></i><span>All notes</span
         ><span class="sm-sidebar-count">{{ snippetCount }}</span>
