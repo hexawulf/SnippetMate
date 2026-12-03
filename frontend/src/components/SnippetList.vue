@@ -7,7 +7,7 @@ defineProps({
   filtered: { type: Boolean, default: false },
   showBookmarklet: { type: Boolean, default: true }
 })
-const emit = defineEmits(['edit', 'delete', 'select-tag'])
+const emit = defineEmits(['edit', 'delete', 'select-tag', 'select-url'])
 </script>
 
 <template>
@@ -19,6 +19,7 @@ const emit = defineEmits(['edit', 'delete', 'select-tag'])
       @edit="emit('edit', $event)"
       @delete="emit('delete', $event)"
       @select-tag="emit('select-tag', $event)"
+      @select-url="emit('select-url', $event)"
     />
   </div>
 

@@ -1,10 +1,23 @@
 <script setup>
-defineProps({
-  tags: { type: Array, required: true },
+import { computed } from 'vue'
+
+const props = defineProps({
+  tags: { type: /** @type {import('vue').PropType<string[]>} */ (Array), required: true },
   active: { type: String, required: true },
+  sources: { type: Array, default: () => [] },
+  activeSource: { type: String, default: '' },
   snippetCount: { type: Number, required: true }
 })
-defineEmits(['select'])
+const emit = defineEmits(['select', 'select-source'])
+
+const sourceList = computed(
+  () => /** @type {Array<{ publication: string, count: number }>} */ (props.sources)
+)
+
+function clearAllFilters() {
+  emit('select', '')
+  emit('select-source', '')
+}
 </script>
 
 <template>
@@ -12,11 +25,22 @@ defineEmits(['select'])
     <button
       type="button"
       class="sm-filter-chip"
-      :class="{ 'is-active': !active }"
-      :aria-pressed="!active"
-      @click="$emit('select', '')"
+      :class="{ 'is-active': !active && !activeSource }"
+      :aria-pressed="!active && !activeSource"
+      @click="clearAllFilters"
     >
       All notes
+    </button>
+    <button
+      v-for="source in sourceList"
+      :key="source.publication"
+      type="button"
+      class="sm-filter-chip"
+      :class="{ 'is-active': activeSource === source.publication }"
+      :aria-pressed="activeSource === source.publication"
+      @click="$emit('select-source', source.publication)"
+    >
+      {{ source.publication }} ({{ source.count }})
     </button>
     <button
       v-for="tag in tags"
@@ -43,6 +67,23 @@ defineEmits(['select'])
       >
         <i class="bi bi-lightbulb" aria-hidden="true"></i><span>All notes</span
         ><span class="sm-sidebar-count">{{ snippetCount }}</span>
+      </button>
+    </div>
+
+    <div v-if="sources.length" class="sm-sidebar-section">
+      <p class="sm-sidebar-label">SOURCES</p>
+      <button
+        v-for="source in sourceList"
+        :key="source.publication"
+        type="button"
+        class="sm-sidebar-link"
+        :class="{ 'is-active': activeSource === source.publication }"
+        :aria-pressed="activeSource === source.publication"
+        @click="$emit('select-source', source.publication)"
+      >
+        <i class="bi bi-newspaper" aria-hidden="true"></i
+        ><span class="sm-sidebar-tag-name">{{ source.publication }}</span
+        ><span class="sm-sidebar-count">{{ source.count }}</span>
       </button>
     </div>
 

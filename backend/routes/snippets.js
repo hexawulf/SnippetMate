@@ -60,11 +60,18 @@ async function inTransaction(work) {
 router.get('/', async (req, res) => {
   const q = typeof req.query.q === 'string' ? req.query.q : '';
   const tag = typeof req.query.tag === 'string' ? req.query.tag.trim() : '';
+  const sort = typeof req.query.sort === 'string' ? req.query.sort : 'created';
+  // "More clips from this article": exact canonical/source URL match.
+  const url = typeof req.query.url === 'string' ? req.query.url.trim().slice(0, 2083) : '';
 
   const conditions = ['s.user_id = ?'];
   const params = [req.userId];
   const orderParams = [];
   let order = 's.created_at DESC, s.id DESC';
+  if (sort === 'published') {
+    // Articles without a published date sort last, newest first within each group.
+    order = 's.published_at IS NULL ASC, s.published_at DESC, s.created_at DESC, s.id DESC';
+  }
 
   // Substring match on every word, so "snip" finds "snippet" and two-letter
   // words such as "js" or "go" work. (The FULLTEXT index ignores words under
@@ -85,6 +92,12 @@ router.get('/', async (req, res) => {
       's.id IN (SELECT st2.snippet_id FROM snippet_tags st2 JOIN tags t2 ON st2.tag_id = t2.id WHERE t2.name = ?)'
     );
     params.push(tag);
+  }
+
+  if (url) {
+    // Still scoped by user_id above: one user cannot enumerate another's clips.
+    conditions.push('s.source_url = ?');
+    params.push(url);
   }
 
   const [rows] = await db.query(
@@ -295,6 +308,24 @@ router.post('/import', importLimiter, async (req, res) => {
   }
 
   res.json({ imported, skipped, errors });
+});
+
+// Sources facet: publications of the signed-in user with clip counts.
+router.get('/sources', async (req, res) => {
+  const [rows] = await db.query(
+    `SELECT publication, COUNT(*) AS count
+     FROM snippets
+     WHERE user_id = ? AND publication IS NOT NULL AND publication <> ''
+     GROUP BY publication
+     ORDER BY count DESC, publication ASC`,
+    [req.userId]
+  );
+  res.json(
+    /** @type {Array<{ publication: string, count: number }>} */ (rows).map((r) => ({
+      publication: r.publication,
+      count: Number(r.count),
+    }))
+  );
 });
 
 module.exports = router;

@@ -15,8 +15,11 @@ api.interceptors.request.use(async (config) => {
 })
 
 export default {
-  getSnippets(q, tag) {
-    return api.get('/snippets', { params: { q, tag } }).then((res) => res.data)
+  getSnippets(q, tag, sort = 'created', url = '') {
+    return api.get('/snippets', { params: { q, tag, sort, url } }).then((res) => res.data)
+  },
+  getSources() {
+    return api.get('/snippets/sources').then((res) => res.data)
   },
   createSnippet(snippet) {
     return api.post('/snippets', snippet)
