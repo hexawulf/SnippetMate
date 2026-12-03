@@ -1,12 +1,12 @@
 # <img src="frontend/public/favicon.svg" alt="SnippetMate icon" width="32"> SnippetMate
 
-**Paste it. Tag it. Find it.**
+**Keep the passages you'll want to find again.**
 
-SnippetMate is a single-page web application (SPA) for capturing short text or code snippets from the web, including AI prompts and AI responses. You can tag your snippets, then search by title, tag, or even by full-text.
+SnippetMate is a single-page web application (SPA) for clipping passages while you read online news. Select a passage on any article, send it with the bookmarklet (or Android Share → SnippetMate), add your own note, and find it weeks later by topic, source, or words.
 
-Each user signs in with their Google account and gets a private, isolated collection — your snippets are yours alone, scoped to your account on every request.
+Each user signs in with their Google account and gets a private, isolated collection — your clips are yours alone, scoped to your account on every request.
 
-Your "SnippetMate" lives in your browser while you're reading the news, browsing the web, or working on coding sites and documentation sites like MDN or SourceForge.
+SnippetMate stores your excerpts and notes plus article metadata (publication, author, date, link). It never fetches or stores article bodies — the server reads only the page `<head>`, through an SSRF guard. Existing snippets (code included) keep working; for code, use [CodePatchwork](https://codepatchwork.com).
 
 **Desktop workspace**
 
@@ -30,15 +30,16 @@ No external **data** APIs are used. Firebase is used only for authentication (Go
 
 These are the two required dynamic aspects (front-end JavaScript talking to the back-end):
 
-1. **CRUD with search and tag filtering** — Create, Read, Update and Delete snippets, with keyword search across title and content, plus a tag-based sidebar filter (and horizontal tag bar on mobile).
-2. **Server-side URL title fetching** — You paste a source URL, then (optionally) click *Fetch title*, and the back-end retrieves the page title and fills it into the form.
+1. **CRUD with search, tag and source filtering** — Create, Read, Update and Delete clips, with keyword search across title and content, a tag sidebar, a Sources facet (publications with counts), and a "same article" filter.
+2. **Server-side article metadata fetching** — You paste a source URL, then (optionally) click *Fetch details*, and the back-end reads only the page `<head>` (SSRF-guarded, byte-capped) to fill in title, publication, author, article date and canonical link.
 
 ### Additional features
 
-- **Keep-inspired notes workspace** *(new in v3.0.0)* — a spacious card grid, quick search, and label navigation with the 0xWulf teal palette in light and dark themes.
+- **Reading-first workspace** — a spacious card grid where each clip shows the passage as a quote, a citation line ("— Publication · Author · date") and your note, with quick search and label/source navigation in the 0xWulf teal palette, light and dark themes.
 - **Google sign-in & multi-user isolation** — Firebase Authentication; every snippet and tag query is scoped to the signed-in user.
-- **Markdown export** — export a single snippet or the whole collection as Markdown.
-- **JSON import / export** *(new in v2.1.0)* — a canonical JSON round-trip for backup and restore, with duplicate-skipping and tag reconciliation on import.
+- **Capture from any page** — a bookmarklet and an Android Web Share Target open the capture form prefilled with the selection, title and link; the metadata fetch runs automatically. Prefill never saves by itself.
+- **Markdown export** — export a single clip or the whole collection as Markdown (passage as blockquote + citation line + note), or copy a clip as a Markdown quote / citation from its card.
+- **JSON import / export** — a canonical JSON round-trip for backup and restore (format `snippetmate-export`, version 2; version 1 files still import), with duplicate-skipping and tag reconciliation on import.
 - **Teal light & dark mode** — follows `prefers-color-scheme` by default with a navbar theme toggle persisted in `localStorage`.
 
 ## Import / Export JSON format
@@ -48,13 +49,17 @@ These are the two required dynamic aspects (front-end JavaScript talking to the 
 ```json
 {
   "format": "snippetmate-export",
-  "version": 1,
+  "version": 2,
   "snippets": [
     {
-      "title": "Composables | Vue.js",
-      "content": "What is a \"Composable\"? ...",
-      "source_url": "https://vuejs.org/guide/reusability/composables",
-      "tags": ["Vue.js"]
+      "title": "Harbour tolls to rise from March",
+      "content": "The council voted 9 to 4 to raise harbour tolls…",
+      "note": "Ask Mira about the resident exemption.",
+      "source_url": "https://meridian-gazette.example/city/harbour-tolls-2026",
+      "publication": "The Meridian Gazette",
+      "author": "Ada Lindqvist",
+      "published_at": "2026-11-28",
+      "tags": ["city"]
     }
   ]
 }
@@ -62,7 +67,7 @@ These are the two required dynamic aspects (front-end JavaScript talking to the 
 
 Rules the importer enforces:
 
-- `format` must be `"snippetmate-export"` and `version` must be `1`, or the file is rejected.
+- `format` must be `"snippetmate-export"` and `version` must be `1` or `2`, or the file is rejected.
 - Each snippet requires `title` and `content`; `source_url` and `tags` are optional. A row missing a required field is skipped and reported in the response, while valid rows still import.
 - `tags` is an array of tag names; existing tags are reused, new ones are created.
 - No `id` or `user_id` is read from the file — ownership comes from your signed-in account, and IDs are generated by the database. Importing your own export is a no-op (the snippets already exist, so they are skipped).
@@ -75,8 +80,9 @@ SnippetMate/
 ├── backend/            Node.js + Express API
 │   ├── lib/            safe-fetch.js (SSRF guard), validate.js (input checks)
 │   ├── middleware/     auth.js — verifies the Firebase ID token, scopes by user
-│   ├── routes/         /api/health, /api/snippets (incl. /import + /export),
-│   │                   /api/tags, /api/fetch-title
+│   ├── routes/         /api/health, /api/snippets (incl. /import + /export
+│   │                   + /sources), /api/tags, /api/fetch-title,
+│   │                   /api/fetch-metadata, /api/csp-report
 │   ├── test/           Integration and unit tests (node:test + supertest)
 │   ├── db.js           MySQL connection pool (mysql2/promise)
 │   ├── firebase.js     Firebase Admin SDK init (loads the service-account key)
@@ -84,7 +90,8 @@ SnippetMate/
 │   └── .env.example
 ├── db/
 │   ├── schema.sql      Table definitions (users, snippets, tags, snippet_tags)
-│   └── seed.sql        Optional sample data, owned by a demo user
+│   ├── migrations/     001-news-fields.sql (additive, idempotent)
+│   └── seed.sql        Optional fictional sample data, owned by a demo user
 └── frontend/           Vue 3 + Vite single-page app
     └── src/
         ├── assets/       theme.css (teal light/dark Bootstrap 5 tokens)
@@ -92,7 +99,9 @@ SnippetMate/
         │                 SnippetList, SnippetCard, SnippetFormModal
         ├── composables/  useAuth.js (Firebase Auth state)
         ├── services/     api.js (axios wrapper), firebase.js (Web SDK init)
-        ├── utils/        markdown.js, safety.js, swal.js, theme.js (+ tests)
+        ├── demo/         fixtures.js (fictional /demo data)
+        ├── utils/        markdown.js, safety.js, swal.js, theme.js,
+        │                 prefill.js (+ tests)
         ├── App.vue
         └── main.js
 ```

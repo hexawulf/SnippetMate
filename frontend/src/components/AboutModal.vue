@@ -60,9 +60,14 @@ defineExpose({ open })
           <p v-if="version" class="text-muted small mb-3">SnippetMate v{{ version }}</p>
 
           <p>
-            SnippetMate is a single-page web app for capturing short text and code snippets from the
-            web — including AI prompts and responses. Tag them, then find them again by title, tag,
-            or full-text search.
+            SnippetMate is a single-page web app for clipping passages while you read online news.
+            Keep the excerpt, add your own note, and remember where it came from — publication,
+            author, date and link — then find it again by source, topic or words. It never fetches
+            or stores article bodies; only the page head is read, through an SSRF guard. For code
+            snippets, use
+            <a href="https://codepatchwork.com" target="_blank" rel="noopener noreferrer"
+              >CodePatchwork</a
+            >.
           </p>
 
           <h6>Capture from any page</h6>
@@ -80,10 +85,11 @@ defineExpose({ open })
 
           <h6>Key Features</h6>
           <ul>
-            <li>Capture text &amp; code snippets</li>
-            <li>Organize with tags and search across title &amp; content</li>
-            <li>Server-side URL title fetching</li>
-            <li>Markdown export and JSON backup import / export</li>
+            <li>Capture a passage from any page (bookmarklet or Android Share → SnippetMate)</li>
+            <li>Article details from the page head: publication, author, date</li>
+            <li>Your note on every clip; quote + citation on the card</li>
+            <li>Search, tag and source filters; sort by saved or article date</li>
+            <li>Markdown export (quote + citation) and JSON backup import / export</li>
             <li>Google sign-in with per-user isolation</li>
             <li>Light and dark themes</li>
           </ul>
