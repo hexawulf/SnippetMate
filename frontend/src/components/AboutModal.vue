@@ -59,6 +59,19 @@ defineExpose({ open })
           <p class="lead mb-1">Paste it. Tag it. Find it.</p>
           <p v-if="version" class="text-muted small mb-3">SnippetMate v{{ version }}</p>
 
+          <div v-if="version === '4.0.0'" class="mb-3">
+            <h6>What's new in v4.0.0</h6>
+            <ul class="small mb-0">
+              <li>Clip passages from online news: bookmarklet or Android "Share → SnippetMate"</li>
+              <li>
+                Publication, author and article date on every clip (fetched from the page head)
+              </li>
+              <li>Your note per clip; quote + citation on the card; Markdown quote export</li>
+              <li>Sources facet, article-date sort, "same article" clips</li>
+              <li>Try the no-login demo from the home page</li>
+            </ul>
+          </div>
+
           <p>
             SnippetMate is a single-page web app for clipping passages while you read online news.
             Keep the excerpt, add your own note, and remember where it came from — publication,
