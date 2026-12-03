@@ -60,15 +60,25 @@ function open(snippet) {
   modal.show()
 }
 
-async function fetchTitle() {
+const descriptionHint = ref('')
+
+// Reads only the page <head> server-side (SSRF-guarded); fills the article
+// fields. The description is a hint only and is never saved into the passage.
+async function fetchMetadataForUrl() {
   if (!form.value.source_url) return
   fetching.value = true
   errorMessage.value = ''
+  descriptionHint.value = ''
   try {
-    const title = await api.fetchTitle(form.value.source_url)
-    if (title) form.value.title = title
+    const meta = await api.fetchMetadata(form.value.source_url)
+    if (meta.title) form.value.title = meta.title
+    if (meta.publication) form.value.publication = meta.publication
+    if (meta.author) form.value.author = meta.author
+    if (meta.published_at) form.value.published_at = meta.published_at
+    if (meta.canonical_url) form.value.source_url = meta.canonical_url
+    descriptionHint.value = meta.description_hint || ''
   } catch (err) {
-    errorMessage.value = apiErrorMessage(err, 'Could not fetch the page title.')
+    errorMessage.value = apiErrorMessage(err, 'Could not fetch the article details.')
   } finally {
     fetching.value = false
   }
@@ -174,10 +184,13 @@ defineExpose({ open })
                 class="btn btn-outline-secondary"
                 type="button"
                 :disabled="!form.source_url || fetching"
-                @click="fetchTitle"
+                @click="fetchMetadataForUrl"
               >
-                {{ fetching ? 'Fetching…' : 'Fetch title' }}
+                {{ fetching ? 'Fetching…' : 'Fetch details' }}
               </button>
+            </div>
+            <div v-if="descriptionHint" class="form-text sm-fetch-hint" aria-live="polite">
+              {{ descriptionHint }}
             </div>
           </div>
           <div class="row g-2 mb-2">
@@ -271,5 +284,12 @@ defineExpose({ open })
 }
 textarea.form-control {
   min-height: 140px;
+}
+.sm-fetch-hint {
+  display: block;
+  margin-top: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

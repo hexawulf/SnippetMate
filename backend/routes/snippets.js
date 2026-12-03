@@ -2,9 +2,16 @@
 const express = require('express');
 const db = require('../db.js');
 const { ValidationError, parseSnippet, parseId, searchTerms } = require('../lib/validate.js');
+const { createRateLimit } = require('../lib/rate-limit.js');
 const router = express.Router();
 
 const MAX_IMPORT = 1000;
+// Imports write rows; throttle per user (30/min still leaves headroom for tests).
+const importLimiter = createRateLimit({
+  windowMs: 60_000,
+  limit: 30,
+  message: 'Too many imports, please slow down.',
+});
 
 /** Collapse the snippet × tag join rows into one object per snippet. */
 function groupRows(rows, toSnippet) {
@@ -219,7 +226,7 @@ router.get('/export', async (req, res) => {
   res.json(exportData);
 });
 
-router.post('/import', async (req, res) => {
+router.post('/import', importLimiter, async (req, res) => {
   const { format, version, snippets } = req.body || {};
 
   // Version 1 files (no news fields) still import; version 2 adds

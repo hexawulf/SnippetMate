@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - JSON export is now `snippetmate-export` **version 2** (adds the four fields); import accepts version 1 (unchanged) and version 2, with a test for each.
 - Markdown export renders the passage as a blockquote followed by a citation line ("— Publication · Author · date · [source](url)") and the note; the card shows the passage as a quote, the citation line, and the note in a separate box. The capture form gains Passage / Your note / Publication / Author / Article date fields.
 - `db/seed.sql` is now a fully fictional demo dataset (invented publications, authors, quotes, `.example` URLs).
+- Article metadata fetch: new `POST /api/fetch-metadata` reads only the page `<head>` (stops at `</head>` or a 64 KiB cap; each JSON-LD block capped at 32 KiB before parsing) through the existing SSRF guard and returns `title`, `publication`, `author`, `published_at`, `canonical_url` and a `description_hint` (never stored). `/api/fetch-title` keeps working for old clients. The capture form's button is now "Fetch details" and fills title/publication/author/date (canonical URL wins as source).
+- Per-user rate limits (30/min) on `/api/fetch-title`, `/api/fetch-metadata` and `/api/snippets/import` (in-memory, no new dependency), with a 429 regression test.
 
 ### Changed
 - Backend: `dotenv` 17 → 18.0.10 (supersedes Dependabot #11). `server.js` now calls `config({ quiet: true })`: dotenv 18 writes its "injected env" line to stderr, which would have added a line to the error log on every start. SnippetMate uses neither of the features 18 removed (`.env.vault`, `-r dotenv/config` preloading).
