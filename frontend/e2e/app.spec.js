@@ -65,6 +65,7 @@ test('search, tag filter, source filter and sort work', async ({ page }) => {
     await page.locator('#snippetPublication').fill(pub)
     await page.locator('#snippetPublishedAt').fill(date)
     await page.getByRole('button', { name: /save snippet/i }).click()
+    await expect(page.locator('#snippetModalTitle')).toBeHidden()
     await expect(page.locator('.sm-note-card', { hasText: title })).toBeVisible()
   }
 
@@ -87,10 +88,23 @@ test('search, tag filter, source filter and sort work', async ({ page }) => {
     .click()
 
   // sort by article date: Beta (2026-12-02) before Alpha (2026-10-01)
-  await page.locator('.sm-sort-select').selectOption('published')
+  // (wait for the list reload so the assertions and the cleanup clicks below
+  // don't race the re-render)
+  await Promise.all([
+    page.waitForResponse(
+      (r) => r.url().includes('/api/snippets') && r.request().method() === 'GET'
+    ),
+    page.locator('.sm-sort-select').selectOption('published')
+  ])
   const first = page.locator('.sm-note-card h2').first()
   await expect(first).toHaveText(new RegExp(`Beta clip ${RUN}`))
-  await page.locator('.sm-sort-select').selectOption('created')
+  await Promise.all([
+    page.waitForResponse(
+      (r) => r.url().includes('/api/snippets') && r.request().method() === 'GET'
+    ),
+    page.locator('.sm-sort-select').selectOption('created')
+  ])
+  await expect(page.locator('.sm-note-card', { hasText: `Alpha clip ${RUN}` })).toBeVisible()
 
   // cleanup
   for (const title of [`Alpha clip ${RUN}`, `Beta clip ${RUN}`]) {
