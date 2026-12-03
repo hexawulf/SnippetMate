@@ -2,6 +2,8 @@
 import { computed } from 'vue'
 import {
   snippetToMarkdown,
+  snippetToMarkdownQuote,
+  snippetToCitation,
   generateFilename,
   downloadFile,
   citationLine,
@@ -45,6 +47,37 @@ function downloadMd() {
   const filename = generateFilename(props.snippet)
   downloadFile(md, filename)
 }
+
+// Clipboard only — no server call. Fallback for non-secure contexts.
+async function copyText(text, label) {
+  try {
+    await navigator.clipboard.writeText(text)
+  } catch {
+    const ta = document.createElement('textarea')
+    ta.value = text
+    ta.style.position = 'fixed'
+    ta.style.opacity = '0'
+    document.body.appendChild(ta)
+    ta.select()
+    document.execCommand('copy')
+    document.body.removeChild(ta)
+  }
+  fireDialog('Copied', label, 'success')
+}
+
+function copyMarkdownQuote() {
+  return copyText(snippetToMarkdownQuote(props.snippet), 'Markdown quote copied to the clipboard.')
+}
+
+function copyCitation() {
+  return copyText(snippetToCitation(props.snippet), 'Citation copied to the clipboard.')
+}
+
+// Opens the Wayback Machine for the source URL; no server call, only the
+// archive.org URL is ever opened.
+function waybackUrl() {
+  return `https://web.archive.org/web/*/${props.snippet.source_url}`
+}
 </script>
 
 <template>
@@ -73,6 +106,35 @@ function downloadMd() {
         >
           <i class="bi bi-download" aria-hidden="true"></i>
         </button>
+        <button
+          type="button"
+          class="sm-icon-action"
+          aria-label="Copy as Markdown quote"
+          title="Copy as Markdown quote"
+          @click="copyMarkdownQuote"
+        >
+          <i class="bi bi-quote" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          class="sm-icon-action"
+          aria-label="Copy citation"
+          title="Copy citation"
+          @click="copyCitation"
+        >
+          <i class="bi bi-clipboard" aria-hidden="true"></i>
+        </button>
+        <a
+          v-if="isHttpUrl(snippet.source_url)"
+          :href="waybackUrl()"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="sm-icon-action"
+          aria-label="Open in the Wayback Machine"
+          title="Wayback Machine"
+        >
+          <i class="bi bi-archive" aria-hidden="true"></i>
+        </a>
         <button
           type="button"
           class="sm-icon-action"
