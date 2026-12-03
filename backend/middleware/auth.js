@@ -11,7 +11,7 @@ async function upsertUser(uid, email, name) {
      id=LAST_INSERT_ID(id)`,
     [uid, email || null, name || null]
   );
-  return result.insertId;
+  return /** @type {import('mysql2').ResultSetHeader} */ (result).insertId;
 }
 
 // uid -> { id, email, name, at }. Saves a database write on every request;
@@ -42,7 +42,11 @@ async function auth(req, res, next) {
       return res.status(401).json({ error: 'Unauthorized' });
     }
     const uid = authHeader === 'Bearer user2' ? 'seed-demo-2' : 'seed-demo';
-    req.userId = await upsertUser(uid, uid + '@snippetmate.local', uid === 'seed-demo' ? 'Seed Demo' : 'Seed Demo 2');
+    req.userId = await upsertUser(
+      uid,
+      uid + '@snippetmate.local',
+      uid === 'seed-demo' ? 'Seed Demo' : 'Seed Demo 2'
+    );
     return next();
   }
 
@@ -58,7 +62,8 @@ async function auth(req, res, next) {
     const admin = require('../firebase.js');
     decoded = await admin.auth().verifyIdToken(token);
   } catch (err) {
-    console.error('[auth] verifyIdToken failed:', err?.code, err?.message);
+    const e = /** @type {any} */ (err);
+    console.error('[auth] verifyIdToken failed:', e?.code, e?.message);
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
@@ -67,12 +72,12 @@ async function auth(req, res, next) {
   try {
     req.userId = await userIdFor(decoded);
   } catch (err) {
-    console.error('[auth] user lookup failed:', err?.code, err?.message);
+    const e = /** @type {any} */ (err);
+    console.error('[auth] user lookup failed:', e?.code, e?.message);
     return res.status(503).json({ error: 'Service temporarily unavailable' });
   }
   next();
 }
 
 module.exports = auth;
-module.exports.userIdFor = userIdFor;
-module.exports.userCache = userCache;
+Object.assign(module.exports, { userIdFor, userCache });

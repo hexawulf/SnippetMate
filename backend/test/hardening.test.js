@@ -29,7 +29,11 @@ async function list(query = '') {
 
 test('duplicate tags (case, spacing, accents) save once instead of failing', async () => {
   const before = (await list()).length;
-  const res = await create({ title: `${MARK} dup`, content: 'x', tags: ['dupTag', 'DUPTAG', ' duptag ', 'café-ht', 'cafe-ht'] });
+  const res = await create({
+    title: `${MARK} dup`,
+    content: 'x',
+    tags: ['dupTag', 'DUPTAG', ' duptag ', 'café-ht', 'cafe-ht'],
+  });
   assert.strictEqual(res.status, 201, JSON.stringify(res.body));
 
   const all = await list();
@@ -38,7 +42,8 @@ test('duplicate tags (case, spacing, accents) save once instead of failing', asy
   assert.strictEqual(saved.tags.filter((t) => t.toLowerCase() === 'duptag').length, 1);
   assert.ok(saved.tags.length >= 2 && saved.tags.length <= 3, JSON.stringify(saved.tags));
 
-  const put = await request(app).put(`/api/snippets/${res.body.id}`)
+  const put = await request(app)
+    .put(`/api/snippets/${res.body.id}`)
     .send({ title: `${MARK} dup`, content: 'x', tags: ['a-ht', 'A-HT', 'b-ht'] });
   assert.strictEqual(put.status, 200);
   const after = (await list()).find((s) => s.id === res.body.id);
@@ -63,8 +68,13 @@ test('invalid bodies answer 400 with a message and save nothing', async () => {
 });
 
 test('an update cannot set a javascript: link, and the old value stays', async () => {
-  const res = await create({ title: `${MARK} url`, content: 'x', source_url: 'https://example.com/ok' });
-  const put = await request(app).put(`/api/snippets/${res.body.id}`)
+  const res = await create({
+    title: `${MARK} url`,
+    content: 'x',
+    source_url: 'https://example.com/ok',
+  });
+  const put = await request(app)
+    .put(`/api/snippets/${res.body.id}`)
     .send({ title: `${MARK} url`, content: 'x', source_url: 'javascript:alert(1)' });
   assert.strictEqual(put.status, 400);
   const saved = (await list()).find((s) => s.id === res.body.id);
@@ -72,17 +82,28 @@ test('an update cannot set a javascript: link, and the old value stays', async (
 });
 
 test('import reports rows with bad links or tags and imports the rest', async () => {
-  const res = await request(app).post('/api/snippets/import').send({
-    format: 'snippetmate-export',
-    version: 1,
-    snippets: [
-      { title: `${MARK} import ok`, content: `${MARK} import content ok`, source_url: 'https://example.com', tags: ['imp-ht', 'IMP-HT'] },
-      { title: `${MARK} import js`, content: `${MARK} import content js`, source_url: 'javascript:alert(document.cookie)' },
-      { title: `${MARK} import tags`, content: `${MARK} import content tags`, tags: 'abc' },
-      'not an object',
-      null,
-    ],
-  });
+  const res = await request(app)
+    .post('/api/snippets/import')
+    .send({
+      format: 'snippetmate-export',
+      version: 1,
+      snippets: [
+        {
+          title: `${MARK} import ok`,
+          content: `${MARK} import content ok`,
+          source_url: 'https://example.com',
+          tags: ['imp-ht', 'IMP-HT'],
+        },
+        {
+          title: `${MARK} import js`,
+          content: `${MARK} import content js`,
+          source_url: 'javascript:alert(document.cookie)',
+        },
+        { title: `${MARK} import tags`, content: `${MARK} import content tags`, tags: 'abc' },
+        'not an object',
+        null,
+      ],
+    });
   assert.strictEqual(res.status, 200);
   assert.strictEqual(res.body.imported, 1);
   assert.strictEqual(res.body.errors.length, 4);
@@ -90,7 +111,10 @@ test('import reports rows with bad links or tags and imports the rest', async ()
 
   const all = await list();
   assert.ok(!all.some((s) => /^javascript:/i.test(s.source_url || '')));
-  assert.deepStrictEqual(all.find((s) => s.title === `${MARK} import ok`).tags.map((t) => t.toLowerCase()), ['imp-ht']);
+  assert.deepStrictEqual(
+    all.find((s) => s.title === `${MARK} import ok`).tags.map((t) => t.toLowerCase()),
+    ['imp-ht']
+  );
 });
 
 test('search matches prefixes, two-letter words and literal wildcards', async () => {
@@ -100,12 +124,19 @@ test('search matches prefixes, two-letter words and literal wildcards', async ()
 
   const titles = async (q) => (await list('?q=' + encodeURIComponent(q))).map((s) => s.title);
 
-  assert.ok((await titles('snip rebas')).includes(`${MARK} Snippet about rebasing`), 'prefix words');
+  assert.ok(
+    (await titles('snip rebas')).includes(`${MARK} Snippet about rebasing`),
+    'prefix words'
+  );
   assert.ok((await titles('js')).includes(`${MARK} other`), 'two-letter word');
   assert.ok((await titles('go zqxj')).includes(`${MARK} other`), 'all words must match');
   assert.deepStrictEqual(await titles('100% zqxj'), [`${MARK} percent`], 'percent sign is literal');
   assert.deepStrictEqual(await titles('zqxj-no-such-thing'), []);
-  assert.deepStrictEqual(await titles('%'), [`${MARK} percent`], 'a lone % does not match everything');
+  assert.deepStrictEqual(
+    await titles('%'),
+    [`${MARK} percent`],
+    'a lone % does not match everything'
+  );
 });
 
 test('search puts title matches before content-only matches', async () => {
@@ -131,12 +162,17 @@ test('an import larger than 100 KB is accepted', async () => {
 });
 
 test('errors are JSON: bad JSON, oversized body, unknown path, bad id', async () => {
-  const bad = await request(app).post('/api/snippets').set('Content-Type', 'application/json').send('{not json');
+  const bad = await request(app)
+    .post('/api/snippets')
+    .set('Content-Type', 'application/json')
+    .send('{not json');
   assert.strictEqual(bad.status, 400);
   assert.deepStrictEqual(bad.body, { error: 'Invalid JSON' });
 
-  const huge = await request(app).post('/api/snippets/import')
-    .set('Content-Type', 'application/json').send('{"x":"' + 'a'.repeat(6 * 1024 * 1024) + '"}');
+  const huge = await request(app)
+    .post('/api/snippets/import')
+    .set('Content-Type', 'application/json')
+    .send('{"x":"' + 'a'.repeat(6 * 1024 * 1024) + '"}');
   assert.strictEqual(huge.status, 413);
   assert.match(huge.body.error, /too large/i);
 
@@ -146,15 +182,30 @@ test('errors are JSON: bad JSON, oversized body, unknown path, bad id', async ()
 
   for (const id of ['abc', '1.5', '0', '99999999999']) {
     assert.strictEqual((await request(app).delete(`/api/snippets/${id}`)).status, 404, id);
-    assert.strictEqual((await request(app).put(`/api/snippets/${id}`).send({ content: 'x' })).status, 404, id);
+    assert.strictEqual(
+      (await request(app).put(`/api/snippets/${id}`).send({ content: 'x' })).status,
+      404,
+      id
+    );
   }
 });
 
 test('another user cannot edit or delete my snippet', async () => {
   const res = await create({ title: `${MARK} mine`, content: 'private' });
   const asOther = { Authorization: 'Bearer user2' };
-  assert.strictEqual((await request(app).put(`/api/snippets/${res.body.id}`).set(asOther).send({ content: 'hacked' })).status, 404);
-  assert.strictEqual((await request(app).delete(`/api/snippets/${res.body.id}`).set(asOther)).status, 404);
+  assert.strictEqual(
+    (
+      await request(app)
+        .put(`/api/snippets/${res.body.id}`)
+        .set(asOther)
+        .send({ content: 'hacked' })
+    ).status,
+    404
+  );
+  assert.strictEqual(
+    (await request(app).delete(`/api/snippets/${res.body.id}`).set(asOther)).status,
+    404
+  );
   assert.strictEqual((await list()).find((s) => s.id === res.body.id).content, 'private');
 });
 
@@ -167,6 +218,8 @@ test('health: liveness and database readiness', async () => {
 
 after(async () => {
   await db.query('DELETE FROM snippets WHERE title LIKE ?', [`${MARK}%`]);
-  await db.query("DELETE FROM tags WHERE name LIKE '%-ht' OR name IN ('dupTag', 'DUPTAG', 'duptag')");
+  await db.query(
+    "DELETE FROM tags WHERE name LIKE '%-ht' OR name IN ('dupTag', 'DUPTAG', 'duptag')"
+  );
   await db.end();
 });

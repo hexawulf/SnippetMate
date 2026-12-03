@@ -7,14 +7,14 @@ import { fireDialog } from '../utils/swal.js'
 
 defineProps({
   user: { type: Object, default: null },
-  theme: { type: String, required: true },
+  theme: { type: String, required: true }
 })
 const emit = defineEmits(['add', 'export-all', 'export-json', 'imported', 'logout', 'toggle-theme'])
 
-const aboutModalRef = ref(null)
-const infoBtnRef = ref(null)
-const fileInputRef = ref(null)
-const menuRef = ref(null)
+const aboutModalRef = ref(/** @type {{ open: () => void } | null} */ (null))
+const infoBtnRef = ref(/** @type {HTMLButtonElement | null} */ (null))
+const fileInputRef = ref(/** @type {HTMLInputElement | null} */ (null))
+const menuRef = ref(/** @type {HTMLElement | null} */ (null))
 const menuOpen = ref(false)
 
 function openAboutModal() {
@@ -82,7 +82,11 @@ async function handleFileSelect(event) {
 
     emit('imported')
   } catch (err) {
-    fireDialog('Import failed', apiErrorMessage(err, 'The server could not import this file.'), 'error')
+    fireDialog(
+      'Import failed',
+      apiErrorMessage(err, 'The server could not import this file.'),
+      'error'
+    )
   } finally {
     if (fileInputRef.value) fileInputRef.value.value = ''
   }
@@ -92,9 +96,14 @@ async function handleFileSelect(event) {
 <template>
   <nav class="navbar sm-header-bar sm-topbar px-3 px-lg-4 py-2 gap-2">
     <div class="d-flex align-items-center gap-2">
-      <span class="navbar-brand d-flex align-items-center gap-2 fw-bold mb-0 p-0" style="color: var(--sm-header-fg);">
-        <span class="sm-brand-tile-sm d-inline-flex align-items-center justify-content-center rounded-2 text-white">
-          <i class="bi bi-code-square" style="font-size: 0.9rem;" aria-hidden="true"></i>
+      <span
+        class="navbar-brand d-flex align-items-center gap-2 fw-bold mb-0 p-0"
+        style="color: var(--sm-header-fg)"
+      >
+        <span
+          class="sm-brand-tile-sm d-inline-flex align-items-center justify-content-center rounded-2 text-white"
+        >
+          <i class="bi bi-code-square" style="font-size: 0.9rem" aria-hidden="true"></i>
         </span>
         <span class="sm-wordmark">SnippetMate</span>
       </span>
@@ -102,20 +111,32 @@ async function handleFileSelect(event) {
         ref="infoBtnRef"
         type="button"
         class="btn btn-sm sm-nav-btn rounded-circle d-inline-flex align-items-center justify-content-center"
-        style="width: 28px; height: 28px; padding: 0;"
+        style="width: 28px; height: 28px; padding: 0"
         aria-label="About SnippetMate"
         title="About SnippetMate"
         @click="openAboutModal"
       >
-        <i class="bi bi-info" style="font-size: 18px; line-height: 1;" aria-hidden="true"></i>
+        <i class="bi bi-info" style="font-size: 18px; line-height: 1" aria-hidden="true"></i>
       </button>
     </div>
 
     <div class="d-flex align-items-center flex-wrap gap-2 ms-auto">
-      <input type="file" accept="application/json" class="d-none" ref="fileInputRef" id="importFileInput" @change="handleFileSelect" />
+      <input
+        type="file"
+        accept="application/json"
+        class="d-none"
+        ref="fileInputRef"
+        id="importFileInput"
+        @change="handleFileSelect"
+      />
 
-      <button type="button" class="btn btn-sm sm-nav-cta rounded-pill px-3 text-nowrap" @click="emit('add')">
-        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i><span class="d-none d-sm-inline">New snippet</span><span class="d-sm-none">New</span>
+      <button
+        type="button"
+        class="btn btn-sm sm-nav-cta rounded-pill px-3 text-nowrap"
+        @click="emit('add')"
+      >
+        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i
+        ><span class="d-none d-sm-inline">New snippet</span><span class="d-sm-none">New</span>
       </button>
 
       <div ref="menuRef" class="position-relative">
@@ -129,15 +150,35 @@ async function handleFileSelect(event) {
         >
           <i class="bi bi-arrow-down-up me-1" aria-hidden="true"></i>Data
         </button>
-        <div v-if="menuOpen" class="dropdown-menu dropdown-menu-end show shadow-sm mt-1" role="menu" style="right: 0; left: auto;">
-          <button type="button" class="dropdown-item small" role="menuitem" @click="runMenuAction('export-all')">
+        <div
+          v-if="menuOpen"
+          class="dropdown-menu dropdown-menu-end show shadow-sm mt-1"
+          role="menu"
+          style="right: 0; left: auto"
+        >
+          <button
+            type="button"
+            class="dropdown-item small"
+            role="menuitem"
+            @click="runMenuAction('export-all')"
+          >
             <i class="bi bi-markdown me-2" aria-hidden="true"></i>Export Markdown
           </button>
-          <button type="button" class="dropdown-item small" role="menuitem" @click="runMenuAction('export-json')">
+          <button
+            type="button"
+            class="dropdown-item small"
+            role="menuitem"
+            @click="runMenuAction('export-json')"
+          >
             <i class="bi bi-filetype-json me-2" aria-hidden="true"></i>Export JSON
           </button>
           <hr class="dropdown-divider my-1" />
-          <button type="button" class="dropdown-item small" role="menuitem" @click="runMenuAction('import')">
+          <button
+            type="button"
+            class="dropdown-item small"
+            role="menuitem"
+            @click="runMenuAction('import')"
+          >
             <i class="bi bi-upload me-2" aria-hidden="true"></i>Import JSON…
           </button>
         </div>
@@ -161,8 +202,16 @@ async function handleFileSelect(event) {
           class="sm-avatar rounded-circle"
           referrerpolicy="no-referrer"
         />
-        <span class="small d-none d-lg-inline sm-user-name">{{ user.displayName || user.email }}</span>
-        <button type="button" class="btn btn-sm sm-nav-btn rounded-pill text-nowrap" @click="emit('logout')">Sign out</button>
+        <span class="small d-none d-lg-inline sm-user-name">{{
+          user.displayName || user.email
+        }}</span>
+        <button
+          type="button"
+          class="btn btn-sm sm-nav-btn rounded-pill text-nowrap"
+          @click="emit('logout')"
+        >
+          Sign out
+        </button>
       </template>
     </div>
   </nav>
@@ -177,16 +226,48 @@ async function handleFileSelect(event) {
   object-fit: cover;
   border: 1px solid var(--bs-border-color);
 }
-.sm-topbar { min-height: 64px; border-bottom: 1px solid var(--bs-border-color); }
-.sm-wordmark { font-size: 19px; letter-spacing: -.035em; }
-.sm-nav-btn { border: 1px solid transparent; }
-.sm-nav-btn:hover, .sm-nav-btn:focus-visible { background: var(--bs-tertiary-bg); color: var(--sm-accent-text); }
-.sm-nav-cta { box-shadow: 0 1px 2px rgba(32, 33, 36, .16); }
-.sm-theme-toggle { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; }
-.sm-user-name { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sm-topbar {
+  min-height: 64px;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+.sm-wordmark {
+  font-size: 19px;
+  letter-spacing: -0.035em;
+}
+.sm-nav-btn {
+  border: 1px solid transparent;
+}
+.sm-nav-btn:hover,
+.sm-nav-btn:focus-visible {
+  background: var(--bs-tertiary-bg);
+  color: var(--sm-accent-text);
+}
+.sm-nav-cta {
+  box-shadow: 0 1px 2px rgba(32, 33, 36, 0.16);
+}
+.sm-theme-toggle {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.sm-user-name {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 @media (max-width: 575.98px) {
-  .sm-topbar { padding-inline: 12px !important; }
-  .sm-wordmark { font-size: 17px; }
-  .sm-brand-tile-sm { width: 26px; height: 26px; }
+  .sm-topbar {
+    padding-inline: 12px !important;
+  }
+  .sm-wordmark {
+    font-size: 17px;
+  }
+  .sm-brand-tile-sm {
+    width: 26px;
+    height: 26px;
+  }
 }
 </style>

@@ -227,6 +227,19 @@ npm test
 
 The API tests write to and delete from the MySQL database configured in `.env`, so they refuse to run unless `DB_NAME` ends in `_test`. Point `.env` (or the environment) at a separate test database first; never run them against the production database. The `fetch-title` tests need no database: `NODE_ENV=test node --test test/fetch-title.test.js`.
 
+## Lint, Format and Types
+
+Both packages have ESLint (flat config), Prettier and a checkJs type gate (`tsc` on the backend, `vue-tsc` on the frontend):
+
+```bash
+cd backend   # or cd frontend
+npm run lint          # ESLint
+npm run format:check  # Prettier
+npm run typecheck     # tsc / vue-tsc --noEmit
+```
+
+CI runs all three as the `lint` job.
+
 ## Deployment
 
 The live instance runs at **[www.snippetmate.com](https://www.snippetmate.com)** on a Linux host: the built Vue SPA is served by nginx, the Express backend runs as a managed process behind an nginx reverse proxy, and MySQL runs locally. Cloudflare fronts TLS and DNS. Remember to add your production domain to **Firebase → Authentication → Settings → Authorized domains**, or Google sign-in is rejected with `auth/unauthorized-domain`.

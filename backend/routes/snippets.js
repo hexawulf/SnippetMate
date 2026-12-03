@@ -27,10 +27,10 @@ async function attachTags(conn, snippetId, tags) {
       'INSERT INTO tags (name) VALUES (?) ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)',
       [name]
     );
-    await conn.query(
-      'INSERT IGNORE INTO snippet_tags (snippet_id, tag_id) VALUES (?, ?)',
-      [snippetId, tagResult.insertId]
-    );
+    await conn.query('INSERT IGNORE INTO snippet_tags (snippet_id, tag_id) VALUES (?, ?)', [
+      snippetId,
+      tagResult.insertId,
+    ]);
   }
 }
 
@@ -74,7 +74,9 @@ router.get('/', async (req, res) => {
   }
 
   if (tag) {
-    conditions.push('s.id IN (SELECT st2.snippet_id FROM snippet_tags st2 JOIN tags t2 ON st2.tag_id = t2.id WHERE t2.name = ?)');
+    conditions.push(
+      's.id IN (SELECT st2.snippet_id FROM snippet_tags st2 JOIN tags t2 ON st2.tag_id = t2.id WHERE t2.name = ?)'
+    );
     params.push(tag);
   }
 
@@ -88,14 +90,16 @@ router.get('/', async (req, res) => {
     [...params, ...orderParams]
   );
 
-  res.json(groupRows(rows, (row) => ({
-    id: row.id,
-    title: row.title,
-    content: row.content,
-    source_url: row.source_url,
-    created_at: row.created_at,
-    updated_at: row.updated_at,
-  })));
+  res.json(
+    groupRows(rows, (row) => ({
+      id: row.id,
+      title: row.title,
+      content: row.content,
+      source_url: row.source_url,
+      created_at: row.created_at,
+      updated_at: row.updated_at,
+    }))
+  );
 });
 
 router.post('/', async (req, res) => {
@@ -123,10 +127,10 @@ router.put('/:id', async (req, res) => {
     // Confirm ownership before any writes. affectedRows is unreliable here:
     // mysql2 returns 0 when the UPDATE matches the row but changes no values,
     // which would give a legitimate owner a false 404 on a no-op save.
-    const [[owned]] = await conn.query(
-      'SELECT id FROM snippets WHERE id = ? AND user_id = ?',
-      [id, req.userId]
-    );
+    const [[owned]] = await conn.query('SELECT id FROM snippets WHERE id = ? AND user_id = ?', [
+      id,
+      req.userId,
+    ]);
     if (!owned) return false;
 
     await conn.query(
@@ -152,8 +156,12 @@ router.put('/:id', async (req, res) => {
 router.delete('/:id', async (req, res) => {
   const id = parseId(req.params.id);
   if (id === null) return res.status(404).json({ error: 'Not found' });
-  const [del] = await db.query('DELETE FROM snippets WHERE id = ? AND user_id = ?', [id, req.userId]);
-  if (del.affectedRows === 0) return res.status(404).json({ error: 'Not found' });
+  const [del] = await db.query('DELETE FROM snippets WHERE id = ? AND user_id = ?', [
+    id,
+    req.userId,
+  ]);
+  if (/** @type {import('mysql2').ResultSetHeader} */ (del).affectedRows === 0)
+    return res.status(404).json({ error: 'Not found' });
   res.status(204).end();
 });
 
@@ -205,7 +213,8 @@ router.post('/import', async (req, res) => {
 
   for (let i = 0; i < snippets.length; i++) {
     const row = snippets[i];
-    const rowTitle = row && typeof row === 'object' && typeof row.title === 'string' ? row.title : undefined;
+    const rowTitle =
+      row && typeof row === 'object' && typeof row.title === 'string' ? row.title : undefined;
 
     let snippet;
     try {
@@ -234,7 +243,8 @@ router.post('/import', async (req, res) => {
       if (created) imported++;
       else skipped++;
     } catch (err) {
-      console.error('[import] row failed:', err?.code, err?.message);
+      const e = /** @type {any} */ (err);
+      console.error('[import] row failed:', e?.code, e?.message);
       errors.push({ index: i, title: rowTitle, error: 'Could not save this snippet' });
     }
   }

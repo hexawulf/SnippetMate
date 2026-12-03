@@ -13,7 +13,7 @@ router.get('/', async (req, res) => {
      ORDER BY t.name`,
     [req.userId]
   );
-  res.json(rows.map(r => r.name));
+  res.json(/** @type {Array<{ name: string }>} */ (rows).map((r) => r.name));
 });
 
 module.exports = router;

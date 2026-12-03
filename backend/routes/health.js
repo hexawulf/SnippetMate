@@ -13,7 +13,8 @@ router.get('/db', async (req, res) => {
     await db.query('SELECT 1');
     res.json({ ok: true, db: true });
   } catch (err) {
-    console.error('[health] database check failed:', err?.code, err?.message);
+    const e = /** @type {any} */ (err);
+    console.error('[health] database check failed:', e?.code, e?.message);
     res.status(503).json({ ok: false, db: false });
   }
 });

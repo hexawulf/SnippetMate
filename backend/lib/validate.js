@@ -3,10 +3,10 @@
 // Input validation for snippets. Everything that reaches SQL goes through here,
 // so the routes never see undefined fields, non-array tags or odd URLs.
 
-const MAX_TITLE = 500;        // snippets.title VARCHAR(500)
-const MAX_CONTENT = 60000;    // snippets.content TEXT (65,535 bytes; leave room for multi-byte text)
-const MAX_URL = 2083;         // snippets.source_url VARCHAR(2083)
-const MAX_TAG = 100;          // tags.name VARCHAR(100)
+const MAX_TITLE = 500; // snippets.title VARCHAR(500)
+const MAX_CONTENT = 60000; // snippets.content TEXT (65,535 bytes; leave room for multi-byte text)
+const MAX_URL = 2083; // snippets.source_url VARCHAR(2083)
+const MAX_TAG = 100; // tags.name VARCHAR(100)
 const MAX_TAGS = 50;
 
 class ValidationError extends Error {
@@ -30,7 +30,8 @@ function normalizeTags(input) {
     if (typeof raw !== 'string') throw new ValidationError('tags must be text');
     const name = raw.trim();
     if (!name) continue;
-    if (name.length > MAX_TAG) throw new ValidationError(`A tag can be at most ${MAX_TAG} characters`);
+    if (name.length > MAX_TAG)
+      throw new ValidationError(`A tag can be at most ${MAX_TAG} characters`);
     const key = name.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
@@ -49,7 +50,8 @@ function normalizeSourceUrl(input) {
   if (typeof input !== 'string') throw new ValidationError('source_url must be text');
   const value = input.trim();
   if (!value) return null;
-  if (value.length > MAX_URL) throw new ValidationError(`source_url can be at most ${MAX_URL} characters`);
+  if (value.length > MAX_URL)
+    throw new ValidationError(`source_url can be at most ${MAX_URL} characters`);
   let url;
   try {
     url = new URL(value);
@@ -62,22 +64,31 @@ function normalizeSourceUrl(input) {
   return value;
 }
 
-/** Validate a snippet body from the form or an import row. */
+/**
+ * Validate a snippet body from the form or an import row.
+ * @param {Record<string, any>} body
+ * @param {{ requireTitle?: boolean }} [options]
+ */
 function parseSnippet(body, { requireTitle = false } = {}) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     throw new ValidationError('Snippet must be an object');
   }
 
+  /** @type {string | null} */
   let title = null;
   if (body.title !== undefined && body.title !== null) {
     if (typeof body.title !== 'string') throw new ValidationError('title must be text');
     title = body.title.trim() || null;
-    if (title && title.length > MAX_TITLE) throw new ValidationError(`title can be at most ${MAX_TITLE} characters`);
+    if (title && title.length > MAX_TITLE)
+      throw new ValidationError(`title can be at most ${MAX_TITLE} characters`);
   }
-  if (requireTitle && !title) throw new ValidationError('Missing required fields: title and content');
+  if (requireTitle && !title)
+    throw new ValidationError('Missing required fields: title and content');
 
   if (typeof body.content !== 'string' || body.content.trim() === '') {
-    throw new ValidationError(requireTitle ? 'Missing required fields: title and content' : 'content is required');
+    throw new ValidationError(
+      requireTitle ? 'Missing required fields: title and content' : 'content is required'
+    );
   }
   if (body.content.length > MAX_CONTENT) {
     throw new ValidationError(`content can be at most ${MAX_CONTENT} characters`);
@@ -93,7 +104,9 @@ function parseSnippet(body, { requireTitle = false } = {}) {
 
 /** A positive integer id from a URL parameter, or null. */
 function parseId(raw) {
-  return typeof raw === 'string' && /^[1-9][0-9]{0,9}$/.test(raw) && Number(raw) <= 2147483647 ? Number(raw) : null;
+  return typeof raw === 'string' && /^[1-9][0-9]{0,9}$/.test(raw) && Number(raw) <= 2147483647
+    ? Number(raw)
+    : null;
 }
 
 /** Words of a search box entry, at most eight, with LIKE wildcards escaped. */

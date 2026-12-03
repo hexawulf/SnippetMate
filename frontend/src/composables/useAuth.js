@@ -3,6 +3,7 @@ import { onAuthStateChanged, signInWithPopup, signOut } from '@firebase/auth'
 import { auth, googleProvider } from '../services/firebase.js'
 
 // Module-scope refs — shared across all callers without Pinia.
+/** @type {import('vue').Ref<import('@firebase/auth').User | null>} */
 const user = ref(null)
 const authLoading = ref(true)
 
@@ -12,11 +13,11 @@ if (import.meta.env.MODE === 'e2e') {
     authLoading.value = false
   } else if (mode !== 'loading') {
     const second = mode === 'user2'
-    user.value = {
+    user.value = /** @type {any} */ ({
       uid: second ? 'seed-demo-2' : 'seed-demo',
       displayName: second ? 'Seed Demo 2' : 'Seed Demo',
-      email: second ? 'seed-demo-2@snippetmate.local' : 'demo@snippetmate.local',
-    }
+      email: second ? 'seed-demo-2@snippetmate.local' : 'demo@snippetmate.local'
+    })
     authLoading.value = false
   }
 } else {
@@ -32,7 +33,8 @@ export function useAuth() {
       await signInWithPopup(auth, googleProvider)
     } catch (err) {
       // Ignore user-dismissed popups; rethrow anything unexpected.
-      if (err.code !== 'auth/popup-closed-by-user' && err.code !== 'auth/cancelled-popup-request') {
+      const e = /** @type {any} */ (err)
+      if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') {
         throw err
       }
     }
