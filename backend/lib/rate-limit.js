@@ -7,20 +7,24 @@
 const MAX_ENTRIES = 10000;
 
 /**
- * @param {{ windowMs?: number, limit?: number, message?: string }} [options]
+ * @param {{ windowMs?: number, limit?: number, message?: string,
+ *           keyFn?: (req: import('express').Request) => string | number | undefined }} [options]
  * @returns {import('express').RequestHandler}
  */
 function createRateLimit({
   windowMs = 60_000,
   limit = 30,
   message = 'Too many requests, please slow down.',
+  keyFn,
 } = {}) {
-  /** @type {Map<number, { count: number, resetAt: number }>} */
+  /** @type {Map<string | number, { count: number, resetAt: number }>} */
   const buckets = new Map();
 
   return function rateLimit(req, res, next) {
     const now = Date.now();
-    const userId = req.userId;
+    // Default key is the authenticated user; pass keyFn (e.g. req.ip) for
+    // endpoints that must also throttle unauthenticated callers.
+    const userId = keyFn ? keyFn(req) : req.userId;
     if (userId === undefined) return next(); // unauthenticated: auth answers 401
     let bucket = buckets.get(userId);
     if (!bucket || bucket.resetAt <= now) {
