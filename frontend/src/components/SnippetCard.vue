@@ -13,7 +13,7 @@ import { fireDialog } from '../utils/swal.js'
 const props = defineProps({
   snippet: { type: Object, required: true }
 })
-const emit = defineEmits(['edit', 'delete', 'select-tag'])
+const emit = defineEmits(['edit', 'delete', 'select-tag', 'select-url'])
 
 const formattedDate = computed(() => {
   if (!props.snippet.created_at) return ''
@@ -116,6 +116,16 @@ function downloadMd() {
           {{ tag }}
         </button>
       </div>
+      <button
+        v-if="isHttpUrl(snippet.source_url)"
+        type="button"
+        class="sm-same-article"
+        :aria-label="`Show more clips from this article`"
+        title="More clips from this article"
+        @click="emit('select-url', snippet.source_url)"
+      >
+        <i class="bi bi-collection" aria-hidden="true"></i> same article
+      </button>
       <span v-if="formattedDate" class="sm-note-date">
         {{ publishedDate ? `Published ${publishedDate} · ` : '' }}Saved {{ formattedDate }}
       </span>
@@ -253,6 +263,17 @@ function downloadMd() {
   justify-content: space-between;
   gap: 8px;
   padding: 0 17px 14px;
+}
+.sm-same-article {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--sm-accent-text);
+  font-size: 10px;
+  font-weight: 600;
+}
+.sm-same-article:hover {
+  text-decoration: underline;
 }
 .sm-note-date {
   color: var(--bs-secondary-color);

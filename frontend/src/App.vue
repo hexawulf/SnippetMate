@@ -31,7 +31,11 @@ const modalRef = ref(
 )
 const snippets = ref([])
 const tags = ref([])
+const sources = ref([])
 const activeTag = ref('')
+const activeSource = ref('')
+const activeUrl = ref('')
+const sortOrder = ref('created')
 const loadError = ref('')
 
 function toggleTheme() {
@@ -52,7 +56,12 @@ async function loadSnippets() {
   const epoch = loadEpoch
   const request = ++listRequest
   try {
-    const data = await api.getSnippets(searchQuery.value, activeTag.value)
+    const data = await api.getSnippets(
+      searchQuery.value,
+      activeTag.value,
+      sortOrder.value,
+      activeUrl.value
+    )
     if (epoch === loadEpoch && request === listRequest) {
       snippets.value = data
       loadError.value = ''
@@ -76,13 +85,27 @@ async function loadTags() {
   }
 }
 
+async function loadSources() {
+  if (!user.value) return
+  const epoch = loadEpoch
+  try {
+    const data = await api.getSources()
+    if (epoch === loadEpoch) sources.value = data
+  } catch (err) {
+    logApiError('Loading sources', err)
+  }
+}
+
 function clearAll() {
   clearTimeout(timer)
   loadEpoch++
   snippets.value = []
   tags.value = []
+  sources.value = []
   searchQuery.value = ''
   activeTag.value = ''
+  activeSource.value = ''
+  activeUrl.value = ''
   loadError.value = ''
 }
 
@@ -96,6 +119,26 @@ function selectTag(name) {
   loadSnippets()
 }
 
+function selectSource(name) {
+  activeSource.value = activeSource.value === name ? '' : name
+  if (activeSource.value) activeUrl.value = ''
+  loadSnippets()
+}
+
+// "More clips from this article": filter by the exact source URL.
+function selectUrl(url) {
+  activeUrl.value = activeUrl.value === url ? '' : url
+  if (activeUrl.value) activeSource.value = ''
+  loadSnippets()
+}
+
+/** @param {Event} event */
+function onSortChange(event) {
+  const target = /** @type {HTMLSelectElement} */ (event.target)
+  sortOrder.value = target.value
+  loadSnippets()
+}
+
 // Called by the form, which waits for it: a rejected promise keeps the form
 // open with the error shown. The refresh afterwards is not part of the save.
 async function handleSave(payload) {
@@ -104,6 +147,7 @@ async function handleSave(payload) {
   else await api.createSnippet(data)
   loadSnippets()
   loadTags()
+  loadSources()
 }
 
 async function handleDelete(id) {
@@ -115,6 +159,7 @@ async function handleDelete(id) {
   }
   await loadSnippets()
   await loadTags()
+  await loadSources()
 }
 
 function handleExportAll() {
@@ -136,6 +181,7 @@ async function handleExportJson() {
 async function handleImported() {
   await loadSnippets()
   await loadTags()
+  await loadSources()
 }
 
 // Bookmarklet / share-target prefill. The URL is cleaned so a reload does not
@@ -168,6 +214,7 @@ watch(
     if (u) {
       loadSnippets()
       loadTags()
+      loadSources()
       // after a real sign-in the modal exists: consume the stored prefill
       const stored = peekStoredPrefill()
       if (stored && modalRef.value) {
@@ -272,19 +319,46 @@ watch(searchQuery, () => {
       <TagSidebar
         :tags="tags"
         :active="activeTag"
+        :sources="sources"
+        :active-source="activeSource"
         :snippet-count="snippets.length"
         @select="selectTag"
+        @select-source="selectSource"
       />
       <main class="sm-workspace flex-grow-1">
         <div class="sm-workspace-inner">
           <div class="sm-workspace-heading">
             <div>
               <p class="sm-eyebrow mb-1">YOUR PERSONAL LIBRARY</p>
-              <h1 class="h3 mb-0">{{ activeTag ? activeTag : 'All snippets' }}</h1>
+              <h1 class="h3 mb-0">
+                {{
+                  activeSource
+                    ? activeSource
+                    : activeTag
+                      ? activeTag
+                      : activeUrl
+                        ? 'Clips from one article'
+                        : 'All snippets'
+                }}
+              </h1>
             </div>
-            <span class="sm-note-count"
-              >{{ snippets.length }} {{ snippets.length === 1 ? 'note' : 'notes' }}</span
-            >
+            <div class="d-flex align-items-center gap-2">
+              <label class="sm-note-count d-flex align-items-center gap-1 mb-0">
+                <span class="visually-hidden">Sort snippets</span>
+                <select
+                  class="form-select form-select-sm sm-sort-select"
+                  :value="sortOrder"
+                  aria-label="Sort snippets"
+                  @change="onSortChange"
+                >
+                  <option value="created">Newest saved</option>
+                  <option value="published">Article date</option>
+                </select>
+              </label>
+              <span class="sm-note-count"
+                >{{ snippets.length }} {{ snippets.length === 1 ? 'note' : 'notes' }}</span
+              >
+            </div>
           </div>
 
           <div
@@ -304,10 +378,11 @@ watch(searchQuery, () => {
           <SnippetList
             v-if="!loadError || snippets.length"
             :snippets="snippets"
-            :filtered="Boolean(searchQuery.trim() || activeTag)"
+            :filtered="Boolean(searchQuery.trim() || activeTag || activeSource || activeUrl)"
             @edit="modalRef?.open($event)"
             @delete="handleDelete"
             @select-tag="selectTag"
+            @select-url="selectUrl"
           />
         </div>
       </main>
@@ -449,6 +524,11 @@ watch(searchQuery, () => {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.13em;
+}
+.sm-sort-select {
+  width: auto;
+  color: var(--bs-body-color);
+  font-size: 12px;
 }
 .sm-note-count {
   color: var(--bs-secondary-color);
