@@ -36,7 +36,7 @@ test('snippet CRUD lifecycle', async () => {
   const id = create.body.id;
 
   const list = await request(app).get('/api/snippets');
-  assert.ok(list.body.some(s => s.id === id));
+  assert.ok(list.body.some((s) => s.id === id));
 
   const update = await request(app)
     .put(`/api/snippets/${id}`)
@@ -56,15 +56,13 @@ test('GET /api/snippets filters by tag', async () => {
 
   const filtered = await request(app).get(`/api/snippets?tag=${TEST_TAG}`);
   assert.strictEqual(filtered.status, 200);
-  assert.ok(filtered.body.some(s => s.id === id));
+  assert.ok(filtered.body.some((s) => s.id === id));
 
   await request(app).delete(`/api/snippets/${id}`);
 });
 
 test('import/export endpoints 401 without token', async () => {
-  const getRes = await request(app)
-    .get('/api/snippets/export')
-    .set('Authorization', 'Bearer none');
+  const getRes = await request(app).get('/api/snippets/export').set('Authorization', 'Bearer none');
   assert.strictEqual(getRes.status, 401);
 
   const postRes = await request(app)
@@ -103,8 +101,13 @@ test('import handles valid rows and reports malformed rows', async () => {
     snippets: [
       { title: 'valid 1', content: 'content 1', source_url: null, tags: [TEST_TAG] },
       { title: 'invalid missing content', source_url: null },
-      { title: 'valid 2', content: 'content 2', source_url: 'https://example.com', tags: [TEST_TAG] }
-    ]
+      {
+        title: 'valid 2',
+        content: 'content 2',
+        source_url: 'https://example.com',
+        tags: [TEST_TAG],
+      },
+    ],
   };
 
   const res = await request(app).post('/api/snippets/import').send(payload);
@@ -119,9 +122,7 @@ test('import skips duplicates', async () => {
   const payload = {
     format: 'snippetmate-export',
     version: 1,
-    snippets: [
-      { title: 'valid 1 duplicated', content: 'content 1', source_url: null, tags: [] }
-    ]
+    snippets: [{ title: 'valid 1 duplicated', content: 'content 1', source_url: null, tags: [] }],
   };
   const res = await request(app).post('/api/snippets/import').send(payload);
   assert.strictEqual(res.status, 200);
@@ -135,8 +136,8 @@ test('export returns canonical JSON', async () => {
   assert.strictEqual(res.body.format, 'snippetmate-export');
   assert.strictEqual(res.body.version, 1);
   assert.ok(Array.isArray(res.body.snippets));
-  
-  const s1 = res.body.snippets.find(s => s.content === 'content 1');
+
+  const s1 = res.body.snippets.find((s) => s.content === 'content 1');
   assert.ok(s1);
   assert.strictEqual(s1.title, 'valid 1');
 });
@@ -157,9 +158,9 @@ test('round-trip into a second uid matches', async () => {
     .get('/api/snippets/export')
     .set('Authorization', 'Bearer user2');
   assert.strictEqual(exportRes2.status, 200);
-  
+
   assert.strictEqual(exportRes2.body.snippets.length, payload.snippets.length);
-  const s1 = exportRes2.body.snippets.find(s => s.content === 'content 1');
+  const s1 = exportRes2.body.snippets.find((s) => s.content === 'content 1');
   assert.ok(s1);
   assert.strictEqual(s1.title, 'valid 1');
 });

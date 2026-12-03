@@ -9,7 +9,7 @@ export function snippetToMarkdown(snippet) {
   }
 
   if (snippet.tags && snippet.tags.length > 0) {
-    md += `Tags: ${snippet.tags.map(t => '#' + t).join(' ')}\n\n`
+    md += `Tags: ${snippet.tags.map((t) => '#' + t).join(' ')}\n\n`
   }
 
   const content = snippet.content ?? ''

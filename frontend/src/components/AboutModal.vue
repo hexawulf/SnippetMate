@@ -5,12 +5,14 @@ import pkg from '../../package.json'
 
 const emit = defineEmits(['closed'])
 
-const modalEl = ref(null)
+const modalEl = ref(/** @type {HTMLElement | null} */ (null))
+/** @type {import('bootstrap/js/dist/modal').default | null} */
 let modal = null
 
 const version = pkg.version
 
 onMounted(() => {
+  if (!modalEl.value) return
   modal = new Modal(modalEl.value)
   modalEl.value.addEventListener('hidden.bs.modal', onHidden)
 })
@@ -34,21 +36,32 @@ defineExpose({ open })
 </script>
 
 <template>
-  <div ref="modalEl" class="modal fade" tabindex="-1" aria-labelledby="aboutModalTitle" aria-hidden="true">
+  <div
+    ref="modalEl"
+    class="modal fade"
+    tabindex="-1"
+    aria-labelledby="aboutModalTitle"
+    aria-hidden="true"
+  >
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
           <h5 id="aboutModalTitle" class="modal-title">About SnippetMate</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+          ></button>
         </div>
         <div class="modal-body">
           <p class="lead mb-1">Paste it. Tag it. Find it.</p>
           <p v-if="version" class="text-muted small mb-3">SnippetMate v{{ version }}</p>
 
           <p>
-            SnippetMate is a single-page web app for capturing short text and code snippets
-            from the web — including AI prompts and responses. Tag them, then find them again
-            by title, tag, or full-text search.
+            SnippetMate is a single-page web app for capturing short text and code snippets from the
+            web — including AI prompts and responses. Tag them, then find them again by title, tag,
+            or full-text search.
           </p>
 
           <h6>Key Features</h6>
@@ -72,7 +85,12 @@ defineExpose({ open })
 
           <h6>GitHub Repo</h6>
           <p class="mb-0">
-            <a href="https://github.com/hexawulf/SnippetMate" target="_blank" rel="noopener noreferrer">github.com/hexawulf/SnippetMate</a>
+            <a
+              href="https://github.com/hexawulf/SnippetMate"
+              target="_blank"
+              rel="noopener noreferrer"
+              >github.com/hexawulf/SnippetMate</a
+            >
           </p>
         </div>
         <div class="modal-footer">
