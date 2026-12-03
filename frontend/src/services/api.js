@@ -30,6 +30,9 @@ export default {
   fetchTitle(url) {
     return api.post('/fetch-title', { url }).then((res) => res.data.title)
   },
+  fetchMetadata(url) {
+    return api.post('/fetch-metadata', { url }).then((res) => res.data)
+  },
   exportSnippetsJson() {
     return api.get('/snippets/export').then((res) => res.data)
   },

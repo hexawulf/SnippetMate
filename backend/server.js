@@ -2,6 +2,14 @@ require('dotenv').config({ quiet: true });
 const express = require('express');
 const auth = require('./middleware/auth.js');
 const { ValidationError } = require('./lib/validate.js');
+const { createRateLimit } = require('./lib/rate-limit.js');
+
+// Per-user throttles on the expensive endpoints (outbound fetches).
+const fetchLimiter = createRateLimit({
+  windowMs: 60_000,
+  limit: 30,
+  message: 'Too many fetches, please slow down.',
+});
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -17,7 +25,14 @@ const jsonParser = express.json({ limit: '5mb' });
 
 app.use('/api/health', require('./routes/health.js'));
 app.use('/api/snippets', auth, jsonParser, require('./routes/snippets.js'));
-app.use('/api/fetch-title', auth, jsonParser, require('./routes/fetch-title.js'));
+app.use('/api/fetch-title', auth, fetchLimiter, jsonParser, require('./routes/fetch-title.js'));
+app.use(
+  '/api/fetch-metadata',
+  auth,
+  fetchLimiter,
+  jsonParser,
+  require('./routes/fetch-metadata.js')
+);
 app.use('/api/tags', auth, require('./routes/tags.js'));
 
 // Unknown API paths answer in JSON like everything else.
