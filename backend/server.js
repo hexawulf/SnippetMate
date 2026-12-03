@@ -20,6 +20,10 @@ const HOST = process.env.HOST || '127.0.0.1';
 // No CORS middleware: the frontend calls /api on its own origin (nginx in
 // production, the Vite proxy in development), so cross-origin access is not needed.
 app.disable('x-powered-by');
+// nginx on the same host proxies /api and appends the real client (Cloudflare
+// real_ip) as the last X-Forwarded-For hop. Trust only the loopback proxy, so
+// req.ip is that hop and client-supplied hops further left are ignored.
+app.set('trust proxy', 'loopback');
 // Parse request bodies only after protected routes authenticate the caller.
 const jsonParser = express.json({ limit: '5mb' });
 

@@ -122,3 +122,23 @@ test('per-IP rate limit answers 429 once the limit is exceeded', async () => {
     .send({ 'csp-report': { 'violated-directive': 'default-src', 'blocked-uri': 'inline' } });
   assert.strictEqual(limited.status, 429);
 });
+
+test('main app keys the CSP limit on the client IP nginx forwards, not on the proxy', async () => {
+  // Behind nginx every request comes from 127.0.0.1; nginx appends the real
+  // client (Cloudflare real_ip) as the last X-Forwarded-For hop. Without
+  // trust proxy all visitors would share one 30/min bucket.
+  const body = { 'csp-report': { 'violated-directive': 'default-src', 'blocked-uri': 'inline' } };
+  const send = (xff) =>
+    request(app)
+      .post('/api/csp-report')
+      .set('Content-Type', 'application/json')
+      .set('X-Forwarded-For', xff)
+      .send(body);
+  for (let i = 0; i < 30; i++) {
+    assert.strictEqual((await send('203.0.113.7')).status, 204, `request ${i + 1} should pass`);
+  }
+  assert.strictEqual((await send('203.0.113.7')).status, 429, 'same client is limited');
+  assert.strictEqual((await send('203.0.113.8')).status, 204, 'another client has its own bucket');
+  // A spoofed left-most hop does not escape the bucket of the real (last) hop.
+  assert.strictEqual((await send('198.51.100.9, 203.0.113.7')).status, 429, 'spoofed XFF ignored');
+});
