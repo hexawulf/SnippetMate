@@ -1,0 +1,19 @@
+# SnippetMate
+
+> SnippetMate is a single-page app for clipping passages while you read online news. Send a passage with the bookmarklet or Android Share, add your own note, and find it later by topic, source or words.
+
+Each user signs in with Google and gets a private collection. SnippetMate stores your excerpts, notes and article metadata (publication, author, date, link), never article bodies. A no-login demo shows the workspace on sample data. Clips export as Markdown or JSON.
+
+## Docs
+- [Home](https://www.snippetmate.com/): the app (Google sign-in)
+- [Demo](https://www.snippetmate.com/demo): sample collection, no sign-in
+
+## Source
+- [SnippetMate on GitHub](https://github.com/hexawulf/SnippetMate): source code and releases (MIT)
+- [README](https://github.com/hexawulf/SnippetMate#readme): features, install and configuration
+- [Changelog](https://github.com/hexawulf/SnippetMate/blob/main/CHANGELOG.md): release history
+- [Security policy](https://github.com/hexawulf/SnippetMate/blob/main/SECURITY.md): how to report a vulnerability
+- [Security audit](https://github.com/hexawulf/SnippetMate/blob/main/docs/security/SECURITY_AUDIT_2026-11-29.md): latest published audit and its fixes
+
+## Optional
+- [0xwulf.dev](https://0xwulf.dev/): the author, 0xWulf, and other projects
