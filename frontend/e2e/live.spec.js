@@ -56,6 +56,15 @@ test('live robots.txt and sitemap.xml are served', async ({ page }) => {
   expect(await page.content()).toContain('snippetmate.com')
 })
 
+test('live llms.txt is plain text, not the SPA', async ({ request }) => {
+  const res = await request.get(BASE + '/llms.txt')
+  expect(res.status()).toBe(200)
+  expect(res.headers()['content-type']).toContain('text/plain')
+  const body = await res.text()
+  expect(body.startsWith('# SnippetMate')).toBe(true)
+  expect(body).not.toContain('<html')
+})
+
 test('live security headers are present', async ({ page }) => {
   const res = await page.goto(BASE + '/')
   const headers = res.headers()
