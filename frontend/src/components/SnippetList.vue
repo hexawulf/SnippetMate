@@ -3,7 +3,10 @@ import SnippetCard from './SnippetCard.vue'
 import { BOOKMARKLET } from '../utils/prefill.js'
 
 defineProps({
-  snippets: { type: Array, required: true },
+  snippets: {
+    type: /** @type {import('vue').PropType<Record<string, any>[]>} */ (Array),
+    required: true
+  },
   filtered: { type: Boolean, default: false },
   showBookmarklet: { type: Boolean, default: true }
 })
