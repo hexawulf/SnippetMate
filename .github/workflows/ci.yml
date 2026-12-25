@@ -75,6 +75,10 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - name: Load schema
         run: mysql -h 127.0.0.1 -u "$DB_USER" -p"$DB_PASSWORD" "$DB_NAME" < db/schema.sql
+      # Loading the schema put the login in MySQL's cache. Empty it, so that the tests connect
+      # the way the app does after a MySQL restart (see allowPublicKeyRetrieval in backend/db.js).
+      - name: Empty the MySQL login cache
+        run: mysql -h 127.0.0.1 -uroot -pci-root-password -e "FLUSH PRIVILEGES"
       - run: npm ci
         working-directory: backend
       - run: npm test
