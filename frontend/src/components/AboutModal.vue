@@ -59,9 +59,10 @@ defineExpose({ open })
           <p class="lead mb-1">Paste it. Tag it. Find it.</p>
           <p v-if="version" class="text-muted small mb-3">SnippetMate v{{ version }}</p>
 
-          <div v-if="version === '4.0.0'" class="mb-3">
-            <h6>What's new in v4.0.0</h6>
+          <div v-if="version === '4.0.1'" class="mb-3">
+            <h6>What's new in v4.0</h6>
             <ul class="small mb-0">
+              <li>4.0.1: security updates for the database driver and the HTTP client</li>
               <li>Clip passages from online news: bookmarklet or Android "Share → SnippetMate"</li>
               <li>
                 Publication, author and article date on every clip (fetched from the page head)
