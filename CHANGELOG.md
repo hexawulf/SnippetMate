@@ -4,6 +4,28 @@ All notable changes to SnippetMate are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.1] - 2026-12-26
+
+Security and maintenance release. No feature changes and no database migration.
+
+### Fixed
+
+- The backend can log in to a local MySQL 8.4 server again after a server restart or on a fresh install. `mysql2` 3.27 stopped fetching the server's public key without TLS, so the first `caching_sha2_password` login failed with `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`. It is now allowed for a loopback `DB_HOST` only. If your database is on another machine, connect through an SSH tunnel or a similar loopback address: a direct connection fails until MySQL has the login cached. CI now runs the backend tests with an empty login cache. No release had this problem; `main` did.
+
+### Security
+
+- Backend: `mysql2` 3.27.0 (was 3.24.6) fixes GHSA-f763-mv98-7rv9 (high: SQL injection when the MySQL server runs in `NO_BACKSLASH_ESCAPES` mode). `semver` 7.8.6 (was 7.7.4) fixes GHSA-rfgr-cjwv-66j6 (moderate: ReDoS in range parsing).
+- Frontend: `axios` 1.22.0 (was 1.21.1) fixes GHSA-26pv-57r2-4g6r (moderate: `allowAbsoluteUrls` bypass with a slash-only `baseURL`).
+
+### Added
+
+- `/llms.txt` describes the app for AI search and agents, with a check in the live E2E spec.
+
+### Changed
+
+- Routine updates: Firebase SDK (`@firebase/app` 0.16.8, `@firebase/auth` 1.13.13), `firebase-admin` 14.7.0, Vue 3.5.48, SweetAlert2 11.26.28, Vite 8.4 and the lint and test tools.
+- The `snippets` prop of `SnippetList` has an exact type, which the newer `vue-tsc` needs.
+
 ## [4.0.0] - 2026-12-03
 
 ### Added
